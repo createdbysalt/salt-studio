@@ -71,7 +71,8 @@ export function LandingPage({data}: {data: Landing}) {
           <style>{`[data-site-nav]{display:none !important}`}</style>
           {!offerLayout && (
             <div className="page-chrome pointer-events-none fixed top-0 z-[70] w-full pt-4">
-              <SiteLogo className="pointer-events-auto" />
+              {/* Paper layouts: the dark mark, or it disappears on the white page. */}
+              <SiteLogo variant="dark" className="pointer-events-auto" />
             </div>
           )}
         </>
