@@ -47,7 +47,8 @@ const doc = {
   ctaSubhead: 'Free, 15 minutes, no pressure.',
   hideNav: true,
   stickyMobileCta: true,
-  seoTitle: 'Church Website Design for First-Time Guests | Salt Studio',
+  // The site layout appends "| Salt Studio" to every title.
+  seoTitle: 'Church Website Design for First-Time Guests',
   seoDescription:
     'We build your church website around Plan a Visit, run the ads that help new families find you, and hand your team the follow-up. No annual contract.',
   speakableSummary:
