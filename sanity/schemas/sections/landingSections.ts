@@ -689,8 +689,132 @@ export const lpFinalCtaSection = defineType({
   preview: sectionPreview('headline', 'Final call to action'),
 })
 
+/**
+ * Hybrid hero: the homepage stage (edge-anchored split type that swaps between two
+ * phrases, with the project video strip underneath) plus the landing subhead, button
+ * and proof line, so the page looks like the homepage and still converts paid clicks.
+ */
+export const lpStageHeroSection = defineType({
+  name: 'lpStageHeroSection',
+  title: 'Homepage-style hero',
+  type: 'object',
+  icon: BlockContentIcon,
+  fields: [
+    enabledField,
+    sectionInternalNameField('Homepage-style hero'),
+    defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow',
+      type: 'string',
+      description: 'Small line above the big type, e.g. "For churches in the US and Canada".',
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Headline (H1 for Google and screen readers)',
+      type: 'string',
+      description:
+        'The plain H1 people searched for, e.g. "Church Website Design for First-Time Guests". The big split type below is what visitors see.',
+      validation: (rule) => rule.required().error('The hero needs a headline'),
+    }),
+    defineField({
+      name: 'splitPrimaryLeft',
+      title: 'Big type, first phrase (left)',
+      type: 'text',
+      rows: 2,
+      description: 'Use a line break where the words should wrap. Shown first and kept still.',
+    }),
+    defineField({
+      name: 'splitPrimaryRight',
+      title: 'Big type, first phrase (right)',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'splitSecondaryLeft',
+      title: 'Big type, second phrase (left)',
+      type: 'text',
+      rows: 2,
+      description: 'The phrase that swaps in and out, like the homepage.',
+    }),
+    defineField({
+      name: 'splitSecondaryRight',
+      title: 'Big type, second phrase (right)',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'subheadline',
+      title: 'Sub-headline',
+      type: 'text',
+      rows: 2,
+      description: 'One sentence on how it works, shown next to the button.',
+    }),
+    defineField({
+      name: 'proofLine',
+      title: 'Proof line',
+      type: 'string',
+      description: 'One short trust line under the button.',
+    }),
+    defineField({
+      name: 'projects',
+      title: 'Projects in the video strip',
+      type: 'array',
+      description:
+        'Pick the work this audience should see first, in order. Leave empty to use the featured projects, like the homepage.',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'project'}]})],
+    }),
+  ],
+  preview: sectionPreview('headline', 'Homepage-style hero'),
+})
+
+/** Hybrid closing: the homepage's stacked display lines, one sentence, the button. */
+export const lpClosingSection = defineType({
+  name: 'lpClosingSection',
+  title: 'Homepage-style closing',
+  type: 'object',
+  icon: DocumentTextIcon,
+  fields: [
+    enabledField,
+    sectionInternalNameField('Homepage-style closing'),
+    defineField({
+      name: 'displayLine',
+      title: 'Display lines',
+      type: 'string',
+      description:
+        'Short sentences that stack, one per period, e.g. "Found. Welcomed. Followed up."',
+      validation: (rule) => rule.required().error('The closing needs its display lines'),
+    }),
+    defineField({
+      name: 'support',
+      title: 'Supporting sentence',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'subhead',
+      title: 'Line under the button',
+      type: 'string',
+    }),
+    defineField({
+      name: 'secondaryLinkLabel',
+      title: 'Secondary link label',
+      type: 'string',
+      initialValue: 'Prefer to email first? Send us a note.',
+    }),
+    defineField({
+      name: 'secondaryLinkHref',
+      title: 'Secondary link',
+      type: 'string',
+      initialValue: '/contact',
+    }),
+  ],
+  preview: sectionPreview('displayLine', 'Homepage-style closing'),
+})
+
 /** Everything to register in sanity.config.ts `schema.types`. */
 export const landingSections = [
+  lpStageHeroSection,
+  lpClosingSection,
   lpHeroSection,
   lpLogoSection,
   lpProblemSection,

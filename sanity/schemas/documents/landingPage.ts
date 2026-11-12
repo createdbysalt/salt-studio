@@ -125,6 +125,9 @@ export default defineType({
     }),
     pageSectionsField(
       [
+        // Hybrid layout (homepage look, landing conversion)
+        {type: 'lpStageHeroSection', title: 'Homepage-style hero'},
+        {type: 'lpClosingSection', title: 'Homepage-style closing'},
         {type: 'lpHeroSection', title: 'Hero'},
         {type: 'lpLogoSection', title: 'Client logos'},
         {type: 'lpProblemSection', title: 'The problem'},

@@ -876,6 +876,17 @@ export const landingPageBySlugQuery = defineQuery(`
       _type,
       enabled,
       internalName,
+      _type == "lpStageHeroSection" => {
+        eyebrow, headline, splitPrimaryLeft, splitPrimaryRight, splitSecondaryLeft,
+        splitSecondaryRight, subheadline, proofLine,
+        "projects": projects[]->{
+          _id, title, "slug": slug.current, coverImage, videoUrl, year,
+          "client": client->name, comingSoon, hidden
+        }
+      },
+      _type == "lpClosingSection" => {
+        displayLine, support, subhead, secondaryLinkLabel, secondaryLinkHref
+      },
       _type == "lpHeroSection" => {
         eyebrow, headline, subheadline, proofLine, secondaryLinkLabel, secondaryLinkTarget, image
       },

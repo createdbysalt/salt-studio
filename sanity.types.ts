@@ -873,6 +873,36 @@ export type LpHeroSection = {
   }
 }
 
+export type LpClosingSection = {
+  _type: 'lpClosingSection'
+  enabled?: boolean
+  internalName?: string
+  displayLine?: string
+  support?: string
+  subhead?: string
+  secondaryLinkLabel?: string
+  secondaryLinkHref?: string
+}
+
+export type LpStageHeroSection = {
+  _type: 'lpStageHeroSection'
+  enabled?: boolean
+  internalName?: string
+  eyebrow?: string
+  headline?: string
+  splitPrimaryLeft?: string
+  splitPrimaryRight?: string
+  splitSecondaryLeft?: string
+  splitSecondaryRight?: string
+  subheadline?: string
+  proofLine?: string
+  projects?: Array<
+    {
+      _key: string
+    } & ProjectReference
+  >
+}
+
 export type HomeSection = {
   _type: 'homeSection'
   key?: 'philosophyLine' | 'clientRoster' | 'relationshipProof'
@@ -1811,6 +1841,12 @@ export type LandingPage = {
   sections?: Array<
     | ({
         _key: string
+      } & LpStageHeroSection)
+    | ({
+        _key: string
+      } & LpClosingSection)
+    | ({
+        _key: string
       } & LpHeroSection)
     | ({
         _key: string
@@ -2599,6 +2635,8 @@ export type AllSanitySchemaTypes =
   | LpProblemSection
   | LpLogoSection
   | LpHeroSection
+  | LpClosingSection
+  | LpStageHeroSection
   | HomeSection
   | Timeline
   | Testimonials
@@ -3117,6 +3155,12 @@ export type HomePageQueryResult =
           }
         | {
             _key: string
+            _type: 'lpClosingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
             _type: 'lpCtaSection'
             enabled: boolean | null
             internalName: string | null
@@ -3220,6 +3264,12 @@ export type HomePageQueryResult =
         | {
             _key: string
             _type: 'lpServicesListSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStageHeroSection'
             enabled: boolean | null
             internalName: string | null
           }
@@ -3817,6 +3867,12 @@ export type ServicesPageQueryResult =
           }
         | {
             _key: string
+            _type: 'lpClosingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
             _type: 'lpCtaSection'
             enabled: boolean | null
             internalName: string | null
@@ -3920,6 +3976,12 @@ export type ServicesPageQueryResult =
         | {
             _key: string
             _type: 'lpServicesListSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStageHeroSection'
             enabled: boolean | null
             internalName: string | null
           }
@@ -4565,6 +4627,12 @@ export type AboutPageQueryResult =
           }
         | {
             _key: string
+            _type: 'lpClosingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
             _type: 'lpCtaSection'
             enabled: boolean | null
             internalName: string | null
@@ -4668,6 +4736,12 @@ export type AboutPageQueryResult =
         | {
             _key: string
             _type: 'lpServicesListSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStageHeroSection'
             enabled: boolean | null
             internalName: string | null
           }
@@ -6875,6 +6949,12 @@ export type ContactPageQueryResult =
           }
         | {
             _key: string
+            _type: 'lpClosingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
             _type: 'lpCtaSection'
             enabled: boolean | null
             internalName: string | null
@@ -6978,6 +7058,12 @@ export type ContactPageQueryResult =
         | {
             _key: string
             _type: 'lpServicesListSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStageHeroSection'
             enabled: boolean | null
             internalName: string | null
           }
@@ -7612,7 +7698,7 @@ export type ClientPortalSlugsQueryResult = Array<{
 
 // Source: sanity/lib/queries.ts
 // Variable: landingPageBySlugQuery
-// Query: *[_type == "landingPage" && slug.current == $slug][0]{    _id,    _type,    title,    "slug": slug.current,    audience,    ctaLabel,    ctaLink,    ctaSubhead,    hideNav,    stickyMobileCta,    seoTitle,    seoDescription,    ogImage,    speakableSummary,    offers[]{ _key, name, price, billing, description },    sections[]{      _key,      _type,      enabled,      internalName,      _type == "lpHeroSection" => {        eyebrow, headline, subheadline, proofLine, secondaryLinkLabel, secondaryLinkTarget, image      },      _type == "lpLogoSection" => {        logos{ title, style, grayscale, logos[]{ _key, name, url, image } }      },      _type == "lpProblemSection" => {        headline, scene, pains, statLine, statSourceLabel, statSourceUrl, closingLine      },      _type == "lpSystemSection" => {        systemName, headline, bridgeLine, closingLine,        parts[]{ _key, title, body, statLine }      },      _type == "lpDeliverableSection" => { headline, mockupImage, caption },      _type == "lpProcessSection" => {        headline, steps[]{ _key, timeframe, label, body }      },      _type == "lpMeasurementSection" => {        headline, intro, limitsLine, bullets[]{ _key, lead, text }      },      _type == "lpProofSection" => {        headline,        cases[]{ _key, title, body, number, numberLabel, "projectSlug": project->slug.current },        "testimonials": testimonials[]->{ _id, quote, author, role, "client": client->name }      },      _type == "lpCtaSection" => { headline, subhead },      _type == "lpPricingSection" => {        headline, launchName, launchPrice, launchPaymentLine, inclusions,        monthlyPrice, monthlyTerms, adSpendLine, grantsLine, websiteLine      },      _type == "lpFitSection" => {        headline, goodFitLabel, goodFitPoints, notFitLabel, notFitPoints      },      _type == "lpTeamSection" => {        headline, roles, founderLine,        "people": people[]->{ _id, name, shortName, role, photo, "slug": slug.current }      },      _type == "lpVideoHeroSection" => { videoUrl, poster, posterTitle, headline, ctaText },      _type == "lpClientGridSection" => {        title, featuredLead, featuredNames,        clients[]{ _key, name, label, image }      },      _type == "lpServicesListSection" => {        label, showButton, items[]{ _key, titleTop, titleBottom, blurb, image }      },      _type == "lpStatementSection" => { text },      _type == "lpStatsSection" => { stats[]{ _key, value, label } },      _type == "lpBeforeAfterSection" => {        rows[]{ _key, name, metric, before, after, beforeImage, afterImage, caption }      },      _type == "lpReelsSection" => {        buttonLabel, buttonHref, items[]{ _key, videoUrl, poster, badge, href }      },      _type == "lpFounderSection" => { heading, photo, bio },      _type == "lpQuotesSection" => { quotes[]{ _key, quote, author, handle, photo } },      _type == "lpPackagesSection" => {        label, packages[]{ _key, name, description, features, price, note }      },      _type == "lpResultsGallerySection" => {        headline, showButton, images[]{ _key, asset, hotspot, crop, alt, caption }      },      _type == "lpFaqSection" => {        faq{ title, description, style, items[]{ _key, question, answer } }      },      _type == "lpFinalCtaSection" => { headline, subhead, secondaryLinkLabel, secondaryLinkHref },    },  }
+// Query: *[_type == "landingPage" && slug.current == $slug][0]{    _id,    _type,    title,    "slug": slug.current,    audience,    ctaLabel,    ctaLink,    ctaSubhead,    hideNav,    stickyMobileCta,    seoTitle,    seoDescription,    ogImage,    speakableSummary,    offers[]{ _key, name, price, billing, description },    sections[]{      _key,      _type,      enabled,      internalName,      _type == "lpStageHeroSection" => {        eyebrow, headline, splitPrimaryLeft, splitPrimaryRight, splitSecondaryLeft,        splitSecondaryRight, subheadline, proofLine,        "projects": projects[]->{          _id, title, "slug": slug.current, coverImage, videoUrl, year,          "client": client->name, comingSoon, hidden        }      },      _type == "lpClosingSection" => {        displayLine, support, subhead, secondaryLinkLabel, secondaryLinkHref      },      _type == "lpHeroSection" => {        eyebrow, headline, subheadline, proofLine, secondaryLinkLabel, secondaryLinkTarget, image      },      _type == "lpLogoSection" => {        logos{ title, style, grayscale, logos[]{ _key, name, url, image } }      },      _type == "lpProblemSection" => {        headline, scene, pains, statLine, statSourceLabel, statSourceUrl, closingLine      },      _type == "lpSystemSection" => {        systemName, headline, bridgeLine, closingLine,        parts[]{ _key, title, body, statLine }      },      _type == "lpDeliverableSection" => { headline, mockupImage, caption },      _type == "lpProcessSection" => {        headline, steps[]{ _key, timeframe, label, body }      },      _type == "lpMeasurementSection" => {        headline, intro, limitsLine, bullets[]{ _key, lead, text }      },      _type == "lpProofSection" => {        headline,        cases[]{ _key, title, body, number, numberLabel, "projectSlug": project->slug.current },        "testimonials": testimonials[]->{ _id, quote, author, role, "client": client->name }      },      _type == "lpCtaSection" => { headline, subhead },      _type == "lpPricingSection" => {        headline, launchName, launchPrice, launchPaymentLine, inclusions,        monthlyPrice, monthlyTerms, adSpendLine, grantsLine, websiteLine      },      _type == "lpFitSection" => {        headline, goodFitLabel, goodFitPoints, notFitLabel, notFitPoints      },      _type == "lpTeamSection" => {        headline, roles, founderLine,        "people": people[]->{ _id, name, shortName, role, photo, "slug": slug.current }      },      _type == "lpVideoHeroSection" => { videoUrl, poster, posterTitle, headline, ctaText },      _type == "lpClientGridSection" => {        title, featuredLead, featuredNames,        clients[]{ _key, name, label, image }      },      _type == "lpServicesListSection" => {        label, showButton, items[]{ _key, titleTop, titleBottom, blurb, image }      },      _type == "lpStatementSection" => { text },      _type == "lpStatsSection" => { stats[]{ _key, value, label } },      _type == "lpBeforeAfterSection" => {        rows[]{ _key, name, metric, before, after, beforeImage, afterImage, caption }      },      _type == "lpReelsSection" => {        buttonLabel, buttonHref, items[]{ _key, videoUrl, poster, badge, href }      },      _type == "lpFounderSection" => { heading, photo, bio },      _type == "lpQuotesSection" => { quotes[]{ _key, quote, author, handle, photo } },      _type == "lpPackagesSection" => {        label, packages[]{ _key, name, description, features, price, note }      },      _type == "lpResultsGallerySection" => {        headline, showButton, images[]{ _key, asset, hotspot, crop, alt, caption }      },      _type == "lpFaqSection" => {        faq{ title, description, style, items[]{ _key, question, answer } }      },      _type == "lpFinalCtaSection" => { headline, subhead, secondaryLinkLabel, secondaryLinkHref },    },  }
 export type LandingPageBySlugQueryResult = {
   _id: string
   _type: 'landingPage'
@@ -7673,6 +7759,17 @@ export type LandingPageBySlugQueryResult = {
           label: string | null
           image: LpClientTileImage | null
         }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpClosingSection'
+        enabled: boolean | null
+        internalName: string | null
+        displayLine: string | null
+        support: string | null
+        subhead: string | null
+        secondaryLinkLabel: string | null
+        secondaryLinkHref: string | null
       }
     | {
         _key: string
@@ -7942,6 +8039,38 @@ export type LandingPageBySlugQueryResult = {
       }
     | {
         _key: string
+        _type: 'lpStageHeroSection'
+        enabled: boolean | null
+        internalName: string | null
+        eyebrow: string | null
+        headline: string | null
+        splitPrimaryLeft: string | null
+        splitPrimaryRight: string | null
+        splitSecondaryLeft: string | null
+        splitSecondaryRight: string | null
+        subheadline: string | null
+        proofLine: string | null
+        projects: Array<{
+          _id: string
+          title: string | null
+          slug: string | null
+          coverImage: {
+            asset?: SanityImageAssetReference
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            _type: 'image'
+          } | null
+          videoUrl: string | null
+          year: string | null
+          client: string | null
+          comingSoon: boolean | null
+          hidden: boolean | null
+        }> | null
+      }
+    | {
+        _key: string
         _type: 'lpStatementSection'
         enabled: boolean | null
         internalName: string | null
@@ -8060,7 +8189,7 @@ declare module '@sanity/client' {
     '\n  *[_type == "clientPortal" && slug.current == $slug][0]{\n    _id,\n    _type,\n    name,\n    "slug": slug.current,\n    serviceType,\n    clientType,\n    "hasOverview": defined(projectPhases),\n    "hasChecklist": defined(checklistTemplate),\n    "hasForms": defined(formsTemplate),\n    "checklistSource": checklistTemplate->{\n      categories[]{\n        _key,\n        title,\n        description,\n        items[]{\n          _key,\n          title,\n          description,\n          required,\n          link,\n          linkLabel\n        }\n      }\n    },\n    "formsSource": formsTemplate->{\n      heading,\n      description,\n      items[]{\n        _key,\n        title,\n        description,\n        required,\n        link,\n        linkLabel\n      }\n    },\n    "projectPhases": projectPhases->{\n      heading,\n      phases[]{ _key, name, note }\n    },\n    activePhase,\n    sharedFolderUrl,\n    brandingFolderUrl,\n    mediaFolderUrl,\n    previewUrl,\n    productionUrl,\n    whatsappGroupUrl,\n    "contentDue": coalesce(contentDue, checklistDue, formsDue),\n    launchEstimate,\n    enabled,\n    checklist[]{\n      _key,\n      title,\n      description,\n      items[]{\n        _key,\n        title,\n        description,\n        required,\n        link,\n        linkLabel,\n        done\n      }\n    }\n  }\n': ClientPortalBySlugQueryResult
     '\n  *[_type == "clientPortal" && slug.current == $slug][0]{\n    _id,\n    enabled,\n    password\n  }\n': ClientPortalAuthQueryResult
     '\n  *[_type == "clientPortal" && defined(slug.current) && enabled != false]{"slug": slug.current}\n': ClientPortalSlugsQueryResult
-    '\n  *[_type == "landingPage" && slug.current == $slug][0]{\n    _id,\n    _type,\n    title,\n    "slug": slug.current,\n    audience,\n    ctaLabel,\n    ctaLink,\n    ctaSubhead,\n    hideNav,\n    stickyMobileCta,\n    seoTitle,\n    seoDescription,\n    ogImage,\n    speakableSummary,\n    offers[]{ _key, name, price, billing, description },\n    sections[]{\n      _key,\n      _type,\n      enabled,\n      internalName,\n      _type == "lpHeroSection" => {\n        eyebrow, headline, subheadline, proofLine, secondaryLinkLabel, secondaryLinkTarget, image\n      },\n      _type == "lpLogoSection" => {\n        logos{ title, style, grayscale, logos[]{ _key, name, url, image } }\n      },\n      _type == "lpProblemSection" => {\n        headline, scene, pains, statLine, statSourceLabel, statSourceUrl, closingLine\n      },\n      _type == "lpSystemSection" => {\n        systemName, headline, bridgeLine, closingLine,\n        parts[]{ _key, title, body, statLine }\n      },\n      _type == "lpDeliverableSection" => { headline, mockupImage, caption },\n      _type == "lpProcessSection" => {\n        headline, steps[]{ _key, timeframe, label, body }\n      },\n      _type == "lpMeasurementSection" => {\n        headline, intro, limitsLine, bullets[]{ _key, lead, text }\n      },\n      _type == "lpProofSection" => {\n        headline,\n        cases[]{ _key, title, body, number, numberLabel, "projectSlug": project->slug.current },\n        "testimonials": testimonials[]->{ _id, quote, author, role, "client": client->name }\n      },\n      _type == "lpCtaSection" => { headline, subhead },\n      _type == "lpPricingSection" => {\n        headline, launchName, launchPrice, launchPaymentLine, inclusions,\n        monthlyPrice, monthlyTerms, adSpendLine, grantsLine, websiteLine\n      },\n      _type == "lpFitSection" => {\n        headline, goodFitLabel, goodFitPoints, notFitLabel, notFitPoints\n      },\n      _type == "lpTeamSection" => {\n        headline, roles, founderLine,\n        "people": people[]->{ _id, name, shortName, role, photo, "slug": slug.current }\n      },\n      _type == "lpVideoHeroSection" => { videoUrl, poster, posterTitle, headline, ctaText },\n      _type == "lpClientGridSection" => {\n        title, featuredLead, featuredNames,\n        clients[]{ _key, name, label, image }\n      },\n      _type == "lpServicesListSection" => {\n        label, showButton, items[]{ _key, titleTop, titleBottom, blurb, image }\n      },\n      _type == "lpStatementSection" => { text },\n      _type == "lpStatsSection" => { stats[]{ _key, value, label } },\n      _type == "lpBeforeAfterSection" => {\n        rows[]{ _key, name, metric, before, after, beforeImage, afterImage, caption }\n      },\n      _type == "lpReelsSection" => {\n        buttonLabel, buttonHref, items[]{ _key, videoUrl, poster, badge, href }\n      },\n      _type == "lpFounderSection" => { heading, photo, bio },\n      _type == "lpQuotesSection" => { quotes[]{ _key, quote, author, handle, photo } },\n      _type == "lpPackagesSection" => {\n        label, packages[]{ _key, name, description, features, price, note }\n      },\n      _type == "lpResultsGallerySection" => {\n        headline, showButton, images[]{ _key, asset, hotspot, crop, alt, caption }\n      },\n      _type == "lpFaqSection" => {\n        faq{ title, description, style, items[]{ _key, question, answer } }\n      },\n      _type == "lpFinalCtaSection" => { headline, subhead, secondaryLinkLabel, secondaryLinkHref },\n    },\n  }\n': LandingPageBySlugQueryResult
+    '\n  *[_type == "landingPage" && slug.current == $slug][0]{\n    _id,\n    _type,\n    title,\n    "slug": slug.current,\n    audience,\n    ctaLabel,\n    ctaLink,\n    ctaSubhead,\n    hideNav,\n    stickyMobileCta,\n    seoTitle,\n    seoDescription,\n    ogImage,\n    speakableSummary,\n    offers[]{ _key, name, price, billing, description },\n    sections[]{\n      _key,\n      _type,\n      enabled,\n      internalName,\n      _type == "lpStageHeroSection" => {\n        eyebrow, headline, splitPrimaryLeft, splitPrimaryRight, splitSecondaryLeft,\n        splitSecondaryRight, subheadline, proofLine,\n        "projects": projects[]->{\n          _id, title, "slug": slug.current, coverImage, videoUrl, year,\n          "client": client->name, comingSoon, hidden\n        }\n      },\n      _type == "lpClosingSection" => {\n        displayLine, support, subhead, secondaryLinkLabel, secondaryLinkHref\n      },\n      _type == "lpHeroSection" => {\n        eyebrow, headline, subheadline, proofLine, secondaryLinkLabel, secondaryLinkTarget, image\n      },\n      _type == "lpLogoSection" => {\n        logos{ title, style, grayscale, logos[]{ _key, name, url, image } }\n      },\n      _type == "lpProblemSection" => {\n        headline, scene, pains, statLine, statSourceLabel, statSourceUrl, closingLine\n      },\n      _type == "lpSystemSection" => {\n        systemName, headline, bridgeLine, closingLine,\n        parts[]{ _key, title, body, statLine }\n      },\n      _type == "lpDeliverableSection" => { headline, mockupImage, caption },\n      _type == "lpProcessSection" => {\n        headline, steps[]{ _key, timeframe, label, body }\n      },\n      _type == "lpMeasurementSection" => {\n        headline, intro, limitsLine, bullets[]{ _key, lead, text }\n      },\n      _type == "lpProofSection" => {\n        headline,\n        cases[]{ _key, title, body, number, numberLabel, "projectSlug": project->slug.current },\n        "testimonials": testimonials[]->{ _id, quote, author, role, "client": client->name }\n      },\n      _type == "lpCtaSection" => { headline, subhead },\n      _type == "lpPricingSection" => {\n        headline, launchName, launchPrice, launchPaymentLine, inclusions,\n        monthlyPrice, monthlyTerms, adSpendLine, grantsLine, websiteLine\n      },\n      _type == "lpFitSection" => {\n        headline, goodFitLabel, goodFitPoints, notFitLabel, notFitPoints\n      },\n      _type == "lpTeamSection" => {\n        headline, roles, founderLine,\n        "people": people[]->{ _id, name, shortName, role, photo, "slug": slug.current }\n      },\n      _type == "lpVideoHeroSection" => { videoUrl, poster, posterTitle, headline, ctaText },\n      _type == "lpClientGridSection" => {\n        title, featuredLead, featuredNames,\n        clients[]{ _key, name, label, image }\n      },\n      _type == "lpServicesListSection" => {\n        label, showButton, items[]{ _key, titleTop, titleBottom, blurb, image }\n      },\n      _type == "lpStatementSection" => { text },\n      _type == "lpStatsSection" => { stats[]{ _key, value, label } },\n      _type == "lpBeforeAfterSection" => {\n        rows[]{ _key, name, metric, before, after, beforeImage, afterImage, caption }\n      },\n      _type == "lpReelsSection" => {\n        buttonLabel, buttonHref, items[]{ _key, videoUrl, poster, badge, href }\n      },\n      _type == "lpFounderSection" => { heading, photo, bio },\n      _type == "lpQuotesSection" => { quotes[]{ _key, quote, author, handle, photo } },\n      _type == "lpPackagesSection" => {\n        label, packages[]{ _key, name, description, features, price, note }\n      },\n      _type == "lpResultsGallerySection" => {\n        headline, showButton, images[]{ _key, asset, hotspot, crop, alt, caption }\n      },\n      _type == "lpFaqSection" => {\n        faq{ title, description, style, items[]{ _key, question, answer } }\n      },\n      _type == "lpFinalCtaSection" => { headline, subhead, secondaryLinkLabel, secondaryLinkHref },\n    },\n  }\n': LandingPageBySlugQueryResult
     '\n  *[_type == "landingPage" && defined(slug.current)]{"slug": slug.current}\n': LandingPageSlugsQueryResult
   }
 }

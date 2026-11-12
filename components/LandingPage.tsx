@@ -1,3 +1,5 @@
+import {LandingAttribution} from '@/components/LandingAttribution'
+import {LandingClosingSection, LandingStageHeroSection} from '@/components/LandingHybridSections'
 import {
   LandingBeforeAfterSection,
   LandingClientGridSection,
@@ -77,6 +79,10 @@ export function LandingPage({data}: {data: Landing}) {
       <div className={sticky ? 'pb-20 md:pb-0' : ''}>
         {sections.map((section) => {
           switch (section._type) {
+            case 'lpStageHeroSection':
+              return <LandingStageHeroSection key={section._key} section={section} cta={cta} />
+            case 'lpClosingSection':
+              return <LandingClosingSection key={section._key} section={section} cta={cta} />
             case 'lpHeroSection':
               return <LandingHeroSection key={section._key} section={section} cta={cta} />
             case 'lpLogoSection':
@@ -136,6 +142,10 @@ export function LandingPage({data}: {data: Landing}) {
         })}
       </div>
       {sticky && <LandingStickyCta label={cta.label} href={cta.href} />}
+      <LandingAttribution
+        slug={stegaClean(data.slug ?? '') || null}
+        segment={stegaClean(data.audience ?? '') || null}
+      />
     </>
   )
 }
