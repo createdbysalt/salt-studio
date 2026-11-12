@@ -3,6 +3,7 @@
 import {usePathname} from 'next/navigation'
 import {useEffect} from 'react'
 import {trackError} from './events'
+import {isPrivateProposalPath} from './private-routes'
 
 /**
  * Error Tracker
@@ -21,6 +22,8 @@ export function ErrorTracker() {
   const pathname = usePathname()
 
   useEffect(() => {
+    if (isPrivateProposalPath(pathname)) return
+
     function handleError(event: ErrorEvent) {
       trackError({
         error_type: 'js_error',
