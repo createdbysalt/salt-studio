@@ -142,15 +142,6 @@ const doc = {
         },
         {
           _type: 'lpProofCase',
-          _key: 'oneyouth',
-          title: 'One Youth Conference: more first-timers who came back',
-          body: 'A rebrand, a website and a live conference app shipped in 3 days for 2,000 attendees. We ran the ads and the follow-up across four campuses.',
-          number: '+21%',
-          numberLabel: 'registrations year over year',
-          project: ref(PROJECTS.oneYouth),
-        },
-        {
-          _type: 'lpProofCase',
           _key: 'mfi',
           title: 'MFI Canada: a national network, one admin',
           body: 'A new brand and a site one admin runs. Sign-ups run through Planning Center.',
