@@ -1,4 +1,5 @@
 import {defineLive} from 'next-sanity/live'
+import {SANITY_CACHE_TAG} from './cache-tag'
 import {client} from './client'
 import {token} from './token'
 
@@ -7,12 +8,32 @@ import {token} from './token'
  * published perspective the public site uses. `defineLive` only applies
  * `serverToken` to non-published perspectives, falling back to whatever
  * token the client already carries, so the token goes on the client here.
+ *
+ * `defineLive` tags fetches `sanity:<syncTag>`. Caller tags are added beside
+ * those, so the shared `sanity` tag does not replace them. The webhook
+ * expires `sanity`.
  */
-export const {SanityLive, sanityFetch} = defineLive({
+const live = defineLive({
   client: client.withConfig({token}),
   serverToken: token,
   browserToken: token,
 })
+
+type LiveFetch = typeof live.sanityFetch
+
+// Calling the generic directly builds a union TypeScript cannot represent.
+const runLiveFetch = live.sanityFetch as (options: {
+  query: string
+  tags?: string[]
+}) => ReturnType<LiveFetch>
+
+export const sanityFetch: LiveFetch = (options) =>
+  runLiveFetch({
+    ...options,
+    tags: [...(options.tags ?? []), SANITY_CACHE_TAG],
+  })
+
+export const {SanityLive} = live
 
 /**
  * Reads for the private proposal pages, which never cache.
@@ -39,9 +60,22 @@ export const {SanityLive, sanityFetch} = defineLive({
  * `browserToken: false` because nothing here renders `SanityLive`, and the
  * token must not reach a client's browser.
  */
-export const {sanityFetch: sanityFetchLive} = defineLive({
+const proposalLive = defineLive({
   client: client.withConfig({token}),
   serverToken: token,
   browserToken: false,
   fetchOptions: {revalidate: 0},
 })
+
+type ProposalFetch = typeof proposalLive.sanityFetch
+
+const runProposalFetch = proposalLive.sanityFetch as (options: {
+  query: string
+  tags?: string[]
+}) => ReturnType<ProposalFetch>
+
+export const sanityFetchLive: ProposalFetch = (options) =>
+  runProposalFetch({
+    ...options,
+    tags: [...(options.tags ?? []), SANITY_CACHE_TAG],
+  })

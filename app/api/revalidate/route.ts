@@ -1,27 +1,20 @@
+import {SANITY_CACHE_TAG} from '@/sanity/lib/cache-tag'
 import {parseBody} from 'next-sanity/webhook'
 import {revalidateTag} from 'next/cache'
 import {NextResponse, type NextRequest} from 'next/server'
 
 /**
- * Sanity calls this when content is published. `defineLive` caches each query
- * under `sanity:<syncTag>`, and the sync-tag lookup under `sanity:fetch-sync-tags`.
- * Nothing else expires those tags, so a publish stays on the previous render
- * until a visitor has the page open.
+ * Sanity calls this on create, update, and delete. The body is whatever the
+ * webhook sends. A GROQ projection cannot produce the `sanity:<syncTag>` keys
+ * `defineLive` writes, so the route ignores the body and expires the shared
+ * `sanity` tag that `sanityFetch` adds to every fetch.
  *
- * The body is `{tags: string[]}`. A tag that already starts with `sanity:` is
- * cleared as-is. Any other tag is prefixed, so a raw sync tag `s1:…` hits the
- * same key `defineLive` wrote. `revalidateTag` uses the `max` profile, which
- * serves the current render once while the next one is fetched.
+ * `revalidateTag` uses the `max` profile, which serves the current render once
+ * while the next one is fetched.
  *
  * `SANITY_WEBHOOK_SECRET` verifies the signature. A missing secret, a missing
  * signature, and a bad signature all refuse the call and clear nothing.
  */
-const TAG_PREFIX = 'sanity:'
-
-type WebhookBody = {
-  tags?: unknown
-}
-
 export async function POST(req: NextRequest) {
   const secret = process.env.SANITY_WEBHOOK_SECRET?.trim()
   if (!secret) {
@@ -29,21 +22,13 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const {body, isValidSignature} = await parseBody<WebhookBody>(req, secret)
+    const {isValidSignature} = await parseBody(req, secret)
     if (!isValidSignature) {
       return new NextResponse('Invalid signature', {status: 401})
     }
 
-    const tags = cacheTags(body)
-    if (!tags) {
-      return new NextResponse('Bad request', {status: 400})
-    }
-
-    for (const tag of tags) {
-      revalidateTag(tag, 'max')
-    }
-
-    return NextResponse.json({revalidated: true, tags})
+    revalidateTag(SANITY_CACHE_TAG, 'max')
+    return NextResponse.json({revalidated: true, tags: [SANITY_CACHE_TAG]})
   } catch (error: unknown) {
     if (error instanceof SyntaxError) {
       return new NextResponse('Bad request', {status: 400})
@@ -51,20 +36,4 @@ export async function POST(req: NextRequest) {
     console.error('Revalidation error:', error)
     return new NextResponse('Error', {status: 500})
   }
-}
-
-/** Tags `defineLive` actually stored. An unusable list is a bad body. */
-function cacheTags(body: WebhookBody | null): string[] | null {
-  if (!body || !Array.isArray(body.tags) || body.tags.length === 0) return null
-
-  const tags: string[] = []
-  const seen = new Set<string>()
-  for (const tag of body.tags) {
-    if (typeof tag !== 'string' || tag.length === 0 || /\s/.test(tag)) return null
-    const cacheTag = tag.startsWith(TAG_PREFIX) ? tag : `${TAG_PREFIX}${tag}`
-    if (seen.has(cacheTag)) continue
-    seen.add(cacheTag)
-    tags.push(cacheTag)
-  }
-  return tags
 }

@@ -1,15 +1,37 @@
 import assert from 'node:assert/strict'
 import {before, describe, it, mock} from 'node:test'
+import {SANITY_CACHE_TAG} from '@/sanity/lib/cache-tag'
 import {encodeSignatureHeader, SIGNATURE_HEADER_NAME} from '@sanity/webhook'
 import {NextRequest} from 'next/server'
 
 const SECRET = 'test-only-webhook-secret'
 const calls: Array<[string, string]> = []
+const fetchTags: Array<string[] | undefined> = []
 
 mock.module('next/cache', {
   namedExports: {
     revalidateTag(tag: string, profile: string) {
       calls.push([tag, profile])
+    },
+  },
+})
+
+mock.module('server-only', {
+  defaultExport: {},
+})
+
+mock.module('next-sanity/live', {
+  namedExports: {
+    defineLive() {
+      return {
+        sanityFetch(options: {tags?: string[]}) {
+          fetchTags.push(options.tags)
+          return Promise.resolve({data: null, sourceMap: null, tags: options.tags ?? []})
+        },
+        SanityLive() {
+          return null
+        },
+      }
     },
   },
 })
@@ -55,7 +77,7 @@ describe('POST /api/revalidate', {concurrency: 1}, () => {
   it('missing secret returns 401 and does not revalidate', async () => {
     await withSecret(undefined, async () => {
       calls.length = 0
-      const body = JSON.stringify({tags: ['sanity:s1:page']})
+      const body = JSON.stringify({_id: 'home', _type: 'home'})
       const signed = await post(body, await sign(body))
       assert.equal(signed.status, 401)
       assert.equal(calls.length, 0)
@@ -69,7 +91,7 @@ describe('POST /api/revalidate', {concurrency: 1}, () => {
   it('missing signature returns 401', async () => {
     await withSecret(SECRET, async () => {
       calls.length = 0
-      const result = await post(JSON.stringify({tags: ['sanity:s1:page']}))
+      const result = await post(JSON.stringify({_id: 'home', _type: 'home'}))
       assert.equal(result.status, 401)
       assert.equal(calls.length, 0)
     })
@@ -78,48 +100,52 @@ describe('POST /api/revalidate', {concurrency: 1}, () => {
   it('bad signature returns 401', async () => {
     await withSecret(SECRET, async () => {
       calls.length = 0
-      const body = JSON.stringify({tags: ['sanity:s1:page']})
+      const body = JSON.stringify({_id: 'home', _type: 'home'})
       const result = await post(body, `t=${Date.now()},v1=not-a-real-signature`)
       assert.equal(result.status, 401)
       assert.equal(calls.length, 0)
     })
   })
 
-  it('valid signature revalidates the sent sanity tags', async () => {
+  it('valid signature revalidates the shared sanity tag', async () => {
     await withSecret(SECRET, async () => {
-      calls.length = 0
-      const body = JSON.stringify({
-        tags: ['sanity:fetch-sync-tags', 'sanity:s1:page', 's1:raw-sync', 's1:raw-sync'],
-      })
-      const result = await post(body, await sign(body))
-      assert.equal(result.status, 200)
-      assert.deepEqual(JSON.parse(result.text), {
-        revalidated: true,
-        tags: ['sanity:fetch-sync-tags', 'sanity:s1:page', 'sanity:s1:raw-sync'],
-      })
-      assert.deepEqual(calls, [
-        ['sanity:fetch-sync-tags', 'max'],
-        ['sanity:s1:page', 'max'],
-        ['sanity:s1:raw-sync', 'max'],
-      ])
+      const bodies = [JSON.stringify({_id: 'home', _type: 'home'}), '{}']
+      for (const body of bodies) {
+        calls.length = 0
+        const result = await post(body, await sign(body))
+        assert.equal(result.status, 200, body)
+        assert.deepEqual(JSON.parse(result.text), {
+          revalidated: true,
+          tags: [SANITY_CACHE_TAG],
+        })
+        assert.deepEqual(calls, [[SANITY_CACHE_TAG, 'max']])
+      }
     })
   })
 
   it('bad body returns 400', async () => {
     await withSecret(SECRET, async () => {
-      const bodies = [
-        '{}',
-        JSON.stringify({tags: []}),
-        JSON.stringify({tags: ['']}),
-        'not-json',
-        ' ',
-      ]
-      for (const body of bodies) {
-        calls.length = 0
-        const result = await post(body, await sign(body))
-        assert.equal(result.status, 400, body)
-        assert.equal(calls.length, 0, body)
-      }
+      calls.length = 0
+      const result = await post('not-json', await sign('not-json'))
+      assert.equal(result.status, 400)
+      assert.equal(calls.length, 0)
     })
+  })
+})
+
+describe('sanityFetch cache tag', () => {
+  it('passes the shared tag on every fetch', async () => {
+    process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ??= 'jkqf2ng5'
+    process.env.NEXT_PUBLIC_SANITY_DATASET ??= 'production'
+    process.env.SANITY_API_READ_TOKEN ??= 'test-token'
+    const live = await import('@/sanity/lib/live')
+    await live.sanityFetch({query: '*[_type == "home"][0]'})
+    await live.sanityFetch({query: '*[_type == "home"][0]', tags: ['page']})
+    await live.sanityFetchLive({query: '*[_type == "proposal"][0]'})
+    assert.deepEqual(fetchTags, [
+      [SANITY_CACHE_TAG],
+      ['page', SANITY_CACHE_TAG],
+      [SANITY_CACHE_TAG],
+    ])
   })
 })
