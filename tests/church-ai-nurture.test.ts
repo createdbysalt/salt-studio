@@ -74,6 +74,7 @@ const on: NurtureConfig = {
   secret: 'test-secret',
   mailingAddress: '123 Test St, Portland, OR 97200',
   from: 'Salt <hello@test.invalid>',
+  replyTo: 'inbox@test.invalid',
   siteUrl: 'https://www.createdbysalt.com',
 }
 
@@ -107,12 +108,12 @@ test('Who gets the nurture: Cold, or "Not right now" at any score; never volunte
 test('Off by default: the shipped config and copy block everything', async () => {
   const blockers = nurtureBlockers({enabled: false, from: 'x', siteUrl: 'x'})
   assert.equal(blockers.length, 4)
-  assert.match(blockers.join(' '), /copy not approved for day 1, 2, 3, 4, 5, 6, 7/)
+  assert.match(blockers.join(' '), /copy not approved for day 7/)
   const resend = new FakeResend()
   assert.deepEqual(
     await scheduleChurchAiNurture(resend, on, lead, now),
     [],
-    'TODO copy must never send',
+    'unapproved day 7 blocks the whole sequence',
   )
   assert.equal(resend.scheduled.size, 0)
 })
@@ -125,6 +126,7 @@ test('Schedules 7 emails, one a day, with unsubscribe link, header and mailing a
   emails.forEach((e, i) => {
     assert.equal(e.scheduledAt, new Date(now.getTime() + (i + 1) * 86_400_000).toISOString())
     assert.equal(e.to, 'cold@test.invalid')
+    assert.equal((e as {replyTo?: string}).replyTo, 'inbox@test.invalid')
     assert.match(e.text, /^Hi Cole,/)
     assert.match(e.text, /123 Test St, Portland/)
     assert.match(
@@ -177,4 +179,28 @@ test('Unsubscribe links: valid for their own submission only, and not forgeable'
 test('Rendering: missing first name falls back politely', () => {
   const text = renderNurtureEmail(approved[0], {unsubscribeUrl: 'u', mailingAddress: 'a'})
   assert.match(text, /^Hi friend,/)
+})
+
+test('Approved copy: days 1 to 6 ready, day 7 held until the Starter Kit link exists', () => {
+  assert.deepEqual(
+    CHURCH_AI_NURTURE.map((e) => e.ready),
+    [true, true, true, true, true, true, false],
+  )
+  const day7 = CHURCH_AI_NURTURE[6]
+  assert.ok(
+    day7.body.includes('[STARTER KIT LINK]'),
+    'flip day 7 to ready only after the link is in',
+  )
+  assert.deepEqual(nurtureBlockers({...on}), ['copy not approved for day 7'])
+})
+
+test('Approved copy follows the voice rules', () => {
+  for (const e of CHURCH_AI_NURTURE) {
+    const all = `${e.subject}\n${e.body}`
+    assert.ok(!/[\u2013\u2014]/.test(all), `day ${e.day} has an em or en dash`)
+    assert.ok(e.subject.length < 50, `day ${e.day} subject too long`)
+    assert.ok(e.body.startsWith('Hi {firstName},'), `day ${e.day} greeting`)
+    assert.ok(/Matt and Gabi$/.test(e.body), `day ${e.day} sign-off`)
+    assert.ok(!/TODO/.test(all), `day ${e.day} still has TODO`)
+  }
 })
