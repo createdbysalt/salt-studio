@@ -124,6 +124,34 @@ export function bandForScore(score: number): QuizBand {
   return 'Cold'
 }
 
+/**
+ * HubSpot Free allows about 10 custom properties, so the account has exactly
+ * these (decided 2026-12-09: stay on Free). paid_staff, quiz_band, the three
+ * flags, the UTMs and landing_page are computed but not sent: the flags come
+ * from the answers (see CHURCH_AI_LISTS) and the UTMs stay in Sanity.
+ * On an upgrade to Starter, add names here and in scripts/hubspot-church-ai-setup.mjs.
+ */
+export const HUBSPOT_CUSTOM_PROPERTIES = [
+  'church_name',
+  'church_role',
+  'weekly_attendance',
+  'top_time_drain',
+  'start_timeline',
+  'budget_fit',
+  'quiz_score',
+  'sms_opt_in',
+  'sms_opt_in_date',
+  'quiz_completed_at',
+] as const
+
+/** HubSpot's built-in contact properties we fill (free on every plan). */
+const HUBSPOT_STANDARD_PROPERTIES = ['email', 'firstname', 'phone'] as const
+
+const HUBSPOT_PROPERTIES = new Set<string>([
+  ...HUBSPOT_CUSTOM_PROPERTIES,
+  ...HUBSPOT_STANDARD_PROPERTIES,
+])
+
 export type ChurchAiLead = {
   email: string
   band: QuizBand
@@ -199,6 +227,11 @@ export function buildChurchAiLead(args: {
   for (const [key, value] of Object.entries(optional)) {
     if (value) properties[key] = value.slice(0, 200)
   }
+  // HubSpot rejects writes to properties that don't exist, so only send what
+  // the account has. Everything else stays in the Sanity record.
+  for (const key of Object.keys(properties)) {
+    if (!HUBSPOT_PROPERTIES.has(key)) delete properties[key]
+  }
 
   return {
     email: contact.email,
@@ -215,17 +248,18 @@ export function buildChurchAiLead(args: {
 /**
  * The HubSpot active lists, as code. Each entry's filter is exactly what the
  * list is built with in HubSpot (see 03-hubspot-setup.md), so the tests can
- * prove a lead lands where the routing rules say. Booked and No-show depend on
- * deal stage, so they're not here.
+ * prove a lead lands where the routing rules say. On Free the flags are read
+ * from the answers themselves. Booked and No-show filter on the associated
+ * deal's stage, so they're not here.
  */
 export const CHURCH_AI_LISTS: Record<string, (p: Record<string, string>) => boolean> = {
   'Church AI: Hot (70+)': (p) => Number(p.quiz_score) >= 70,
   'Church AI: Warm (45 to 69)': (p) => Number(p.quiz_score) >= 45 && Number(p.quiz_score) < 70,
   'Church AI: Cold (under 45)': (p) => p.quiz_score !== undefined && Number(p.quiz_score) < 45,
   'Church AI: Starter Kit': (p) => p.budget_fit === 'Not right now',
-  'Church AI: Volunteers to forward': (p) => p.flag_volunteer === 'true',
-  'Church AI: Board kit needed': (p) => p.flag_board_approval === 'true',
-  'Church AI: Partner tier (500+)': (p) => p.flag_partner_tier === 'true',
+  'Church AI: Volunteers to forward': (p) => p.church_role === 'Volunteer',
+  'Church AI: Board kit needed': (p) => p.budget_fit === 'Board approval',
+  'Church AI: Partner tier (500+)': (p) => p.weekly_attendance === '500+',
 }
 
 export function churchAiListsFor(properties: Record<string, string>): string[] {

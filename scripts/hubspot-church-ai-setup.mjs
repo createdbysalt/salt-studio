@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Creates the HubSpot pieces the church AI funnel needs: the "Church AI quiz"
- * property group, the contact properties, the deal properties and the
- * "Church AI" deal pipeline. Lists and workflows are built by hand
- * (steps in ~/Salt Studio/AI Implementation/04 Landing Page/03-hubspot-setup.md).
+ * Creates the HubSpot pieces the church AI funnel needs on the Free plan: the
+ * "Church AI quiz" property group and its 10 contact properties. It reads the
+ * deal pipeline and prints the stage ids. The pipeline rename, lists and
+ * workflows are done by hand (steps in ~/Salt Studio/AI Implementation/04 Landing Page/03-hubspot-setup.md).
  *
  * DRY RUN BY DEFAULT. It reads the account, prints what exists and what it
  * would create, and writes nothing. Add --apply to create the missing pieces.
@@ -12,10 +12,11 @@
  *   HUBSPOT_PRIVATE_APP_TOKEN=pat-... node scripts/hubspot-church-ai-setup.mjs
  *   HUBSPOT_PRIVATE_APP_TOKEN=pat-... node scripts/hubspot-church-ai-setup.mjs --apply
  *
- * Token scopes: crm.schemas.contacts.read/write, crm.schemas.deals.read/write,
+ * Token scopes: crm.schemas.contacts.read/write, crm.schemas.deals.read,
  * crm.objects.contacts.read/write, crm.objects.deals.read/write.
  *
- * After --apply it prints the env vars to set in Vercel (pipeline + stage ids).
+ * Once the pipeline is renamed "Church AI", it prints the env vars for Vercel
+ * (pipeline and stage ids).
  */
 
 const token = process.env.HUBSPOT_PRIVATE_APP_TOKEN
@@ -47,37 +48,31 @@ const text = (name, label) => ({name, label, type: 'string', fieldType: 'text'})
 const dateTime = (name, label) => ({name, label, type: 'datetime', fieldType: 'date'})
 const num = (name, label) => ({name, label, type: 'number', fieldType: 'number'})
 
-// Values must match lib/crm/churchAiLead.ts exactly.
+// HubSpot Free (decided 2026-12-09): about 10 custom properties for the whole
+// account, so exactly these 10 and no custom deal properties. Values must match
+// lib/crm/churchAiLead.ts (HUBSPOT_CUSTOM_PROPERTIES) exactly.
+// On Free the deal uses built-in fields: Amount = setup fee, Close date = won
+// date, and the description holds care price, payment plan and the 6-month
+// minimum end date.
 const CONTACT_PROPS = [
   text('church_name', 'Church name'),
   enumProp('church_role', 'Church role', ['Lead or executive pastor', 'Staff or admin', 'Volunteer']),
   enumProp('weekly_attendance', 'Weekly attendance', ['Under 75', '75 to 150', '150 to 500', '500+']),
-  enumProp('paid_staff', 'Paid staff', ['0', '1', '2 to 8', '9+']),
-  enumProp('top_time_drain', 'Top time drain', ['Communications', 'Guest follow-up', 'Volunteers', 'Sermon to the week', 'Admin and events', 'Just curious']),
+  enumProp('top_time_drain', 'Top time drain', [
+    'Communications',
+    'Guest follow-up',
+    'Volunteers',
+    'Sermon to the week',
+    'Admin and events',
+    'Just curious',
+  ]),
   enumProp('start_timeline', 'Start timeline', ['Before Easter or 30 days', 'This quarter', 'Just exploring']),
   enumProp('budget_fit', 'Budget fit', ['Can approve', 'Board approval', 'Not right now']),
   num('quiz_score', 'Quiz score (0 to 100)'),
-  enumProp('quiz_band', 'Quiz band', ['Hot', 'Warm', 'Cold']),
-  boolProp('flag_volunteer', 'Flag: volunteer'),
-  boolProp('flag_board_approval', 'Flag: board approval'),
-  boolProp('flag_partner_tier', 'Flag: Partner tier (500+)'),
   boolProp('sms_opt_in', 'SMS opt-in'),
   dateTime('sms_opt_in_date', 'SMS opt-in date'),
   dateTime('quiz_completed_at', 'Quiz completed at'),
-  dateTime('call_booked_at', 'Church AI call booked for'),
-  text('utm_source', 'UTM source'),
-  text('utm_medium', 'UTM medium'),
-  text('utm_campaign', 'UTM campaign'),
-  text('landing_page', 'Landing page'),
 ].map((p) => ({...p, groupName: GROUP.name}))
-
-const DEAL_PROPS = [
-  num('setup_fee', 'Setup fee'),
-  num('monthly_care', 'Monthly care'),
-  enumProp('payment_plan', 'Payment plan', ['Full', '3 × $900', 'Invoice / ACH']),
-  {...dateTime('care_start_date', 'Care start date'), type: 'date'},
-  {...dateTime('care_minimum_end_date', 'Care 6-month minimum ends'), type: 'date'},
-].map((p) => ({...p, groupName: 'dealinformation'}))
 
 // probability 1.0 = closed won, 0.0 = closed lost (HubSpot requires one of each).
 const STAGES = [
@@ -122,23 +117,18 @@ async function main() {
 
   console.log('\nContact properties')
   await ensureProps('contacts', CONTACT_PROPS, true)
-  console.log('\nDeal properties')
-  await ensureProps('deals', DEAL_PROPS, false)
 
   console.log('\nPipelines')
   const pipelines = (await hs('GET', '/crm/v3/pipelines/deals')).results
   for (const p of pipelines) console.log(`  = ${p.label} (${p.id}), ${p.stages.length} stages`)
-  let pipeline = pipelines.find((p) => p.label === 'Church AI')
+  const pipeline = pipelines.find((p) => p.label === 'Church AI')
   if (!pipeline) {
-    if (!apply) console.log('  would create pipeline "Church AI" with 12 stages')
-    else {
-      try {
-        pipeline = await hs('POST', '/crm/v3/pipelines/deals', {label: 'Church AI', displayOrder: 1, stages: STAGES})
-        console.log(`  + pipeline Church AI (${pipeline.id})`)
-      } catch (e) {
-        console.error(`  ! could not create the pipeline. On HubSpot Free only 1 deal pipeline is allowed.\n    ${e.message}`)
-      }
-    }
+    // Free allows 1 deal pipeline, and renaming the existing one changes
+    // something that already exists, so this script never does it. By hand:
+    // Settings > Objects > Deals > Pipelines > rename to "Church AI", then set
+    // the stages below, then run this script again to print the ids.
+    console.log('  No "Church AI" pipeline yet. Rename the existing one by hand, with these stages in order:')
+    for (const st of STAGES) console.log(`    ${st.displayOrder + 1}. ${st.label} (win probability ${st.metadata.probability})`)
   }
   if (pipeline) {
     const id = (label) => pipeline.stages.find((s) => s.label === label)?.id ?? '(missing)'

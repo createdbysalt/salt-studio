@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {buildChurchAiLead, churchAiListsFor} from '@/lib/crm/churchAiLead'
+import {
+  buildChurchAiLead,
+  churchAiListsFor,
+  HUBSPOT_CUSTOM_PROPERTIES,
+} from '@/lib/crm/churchAiLead'
 import {
   createHubSpotHttpClient,
   syncChurchBooking,
@@ -133,7 +137,8 @@ test('Hot lead: contact, Hot list, deal in "Quiz completed" assigned to Gabi', a
     attribution: {utmSource: 'meta', landingPath: '/church-ai'},
   })
   const c = hs.contacts.get(r.contactId)!
-  assert.equal(c.quiz_band, 'Hot')
+  assert.equal(r.band, 'Hot')
+  assert.equal(c.quiz_band, undefined)
   assert.equal(c.church_role, 'Lead or executive pastor')
   assert.equal(c.weekly_attendance, '150 to 500')
   assert.equal(c.top_time_drain, 'Communications')
@@ -141,7 +146,7 @@ test('Hot lead: contact, Hot list, deal in "Quiz completed" assigned to Gabi', a
   assert.equal(c.budget_fit, 'Can approve')
   assert.equal(c.sms_opt_in, 'true')
   assert.equal(c.sms_opt_in_date, at.toISOString())
-  assert.equal(c.utm_source, 'meta')
+  assert.equal(c.utm_source, undefined, 'UTMs stay in Sanity on Free')
   assert.deepEqual(churchAiListsFor(c), ['Church AI: Hot (70+)'])
   const deal = hs.deals.get(r.dealId!)!
   assert.equal(deal.properties.dealstage, 'quiz_completed')
@@ -156,7 +161,8 @@ test('Warm lead with board approval: Warm + Board kit lists, no deal, no SMS opt
   const hs = new FakeHubSpot()
   const r = await syncChurchQuizLead(hs, config, {...LEADS.warm, completedAt: at})
   const c = hs.contacts.get(r.contactId)!
-  assert.equal(c.quiz_band, 'Warm')
+  assert.equal(r.band, 'Warm')
+  assert.equal(c.quiz_band, undefined)
   assert.equal(c.sms_opt_in, 'false')
   assert.equal(c.sms_opt_in_date, undefined)
   assert.deepEqual(churchAiListsFor(c), [
@@ -172,7 +178,8 @@ test('Cold lead with "Not right now": Cold + Starter Kit lists, no deal', async 
   const hs = new FakeHubSpot()
   const r = await syncChurchQuizLead(hs, config, {...LEADS.cold, completedAt: at})
   const c = hs.contacts.get(r.contactId)!
-  assert.equal(c.quiz_band, 'Cold')
+  assert.equal(r.band, 'Cold')
+  assert.equal(c.quiz_band, undefined)
   assert.equal(c.sms_opt_in, 'false', 'no mobile means no opt-in')
   assert.deepEqual(churchAiListsFor(c), ['Church AI: Cold (under 45)', 'Church AI: Starter Kit'])
   assert.equal(hs.deals.size, 0)
@@ -183,9 +190,8 @@ test('Volunteer at 500+: Warm + Volunteers + Partner tier lists, never a deal', 
   const hs = new FakeHubSpot()
   const r = await syncChurchQuizLead(hs, config, {...LEADS.volunteer, completedAt: at})
   const c = hs.contacts.get(r.contactId)!
-  assert.equal(c.flag_volunteer, 'true')
-  assert.equal(c.flag_partner_tier, 'true')
-  assert.equal(c.paid_staff, '9+')
+  assert.equal(c.church_role, 'Volunteer')
+  assert.equal(c.weekly_attendance, '500+')
   assert.deepEqual(churchAiListsFor(c), [
     'Church AI: Warm (45 to 69)',
     'Church AI: Volunteers to forward',
@@ -243,7 +249,6 @@ test('Booking moves the Hot deal to "Call booked" without creating a second one'
   assert.equal(b.dealId, q.dealId)
   assert.equal(b.created, false)
   assert.equal(hs.deals.get(b.dealId)!.properties.dealstage, 'call_booked')
-  assert.equal(hs.contacts.get(b.contactId)!.call_booked_at, '2026-12-12T17:00:00.000Z')
   assert.equal(hs.deals.size, 1)
   hs.deleteAll()
 })
@@ -287,4 +292,26 @@ test('HTTP client surfaces HubSpot errors', async () => {
     client.createContact({email: 'a@test.invalid'}),
     /HubSpot POST .* failed: 400/,
   )
+})
+
+test('Free plan: only the 10 custom properties plus email, firstname, phone are ever sent', async () => {
+  assert.equal(HUBSPOT_CUSTOM_PROPERTIES.length, 10)
+  const allowed = new Set<string>([...HUBSPOT_CUSTOM_PROPERTIES, 'email', 'firstname', 'phone'])
+  const hs = new FakeHubSpot()
+  for (const lead of Object.values(LEADS)) {
+    await syncChurchQuizLead(hs, config, {
+      ...lead,
+      completedAt: at,
+      attribution: {utmSource: 'meta', utmCampaign: 'x', landingPath: '/church-ai'},
+    })
+  }
+  await syncChurchBooking(hs, config, {
+    email: 'new@test.invalid',
+    name: 'New Person',
+    startTime: '2026-12-12T17:00:00Z',
+  })
+  for (const c of hs.contacts.values()) {
+    for (const key of Object.keys(c)) assert.ok(allowed.has(key), `unexpected property ${key}`)
+  }
+  hs.deleteAll()
 })

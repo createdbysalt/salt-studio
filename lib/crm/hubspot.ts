@@ -113,7 +113,6 @@ export async function syncChurchBooking(
 ): Promise<BookingSyncResult> {
   const contactProps: Record<string, string> = {email: booking.email}
   if (booking.name) contactProps.firstname = booking.name.split(' ')[0]
-  if (booking.startTime) contactProps.call_booked_at = new Date(booking.startTime).toISOString()
   const contact = await upsertContact(client, booking.email, contactProps)
 
   const deals = await client.findDealsForContact(contact.id, config.pipelineId)
