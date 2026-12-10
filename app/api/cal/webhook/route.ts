@@ -1,6 +1,10 @@
 import {createHmac, timingSafeEqual} from 'node:crypto'
 import {CHURCH_AI_QUIZ_SLUG} from '@/lib/crm/churchAiLead'
 import {hubSpotFromEnv, syncChurchBooking} from '@/lib/crm/hubspot'
+import {resendNurtureMailer, sanityNurtureStore} from '@/lib/nurture/adapters'
+import {stopChurchAiNurture} from '@/lib/nurture/churchAiNurture'
+import {apiVersion, dataset, projectId} from '@/sanity/lib/api'
+import {createClient} from 'next-sanity'
 import {NextResponse} from 'next/server'
 import {Resend} from 'resend'
 
@@ -122,6 +126,28 @@ export async function POST(request: Request) {
         })
       } catch (error) {
         console.error('Cal webhook: HubSpot sync failed', error)
+      }
+    }
+
+    // They booked, so the Cold nurture stops: cancel the emails not sent yet.
+    const writeToken = process.env.SANITY_API_WRITE_TOKEN
+    if (resendKey && writeToken) {
+      try {
+        const sanity = createClient({
+          projectId,
+          dataset,
+          apiVersion,
+          token: writeToken,
+          useCdn: false,
+        })
+        await stopChurchAiNurture(
+          resendNurtureMailer(new Resend(resendKey)),
+          sanityNurtureStore(sanity),
+          str(attendee.email),
+          'booked',
+        )
+      } catch (error) {
+        console.error('Cal webhook: stopping church AI nurture failed', error)
       }
     }
   }

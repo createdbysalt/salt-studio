@@ -188,6 +188,46 @@ export default defineType({
         defineField({name: 'landingPath', title: 'Landing Path', type: 'string'}),
       ],
     }),
+    defineField({
+      name: 'nurture',
+      title: 'Church AI email nurture',
+      type: 'object',
+      readOnly: true,
+      description:
+        'The 7-day Cold nurture (church AI quiz only). Set by the site: scheduled when the quiz is submitted, stopped when they book a call or unsubscribe.',
+      fields: [
+        defineField({
+          name: 'status',
+          title: 'Status',
+          type: 'string',
+          options: {
+            list: [
+              {title: 'Scheduled', value: 'scheduled'},
+              {title: 'Stopped', value: 'stopped'},
+            ],
+          },
+        }),
+        defineField({name: 'scheduledAt', title: 'Scheduled at', type: 'datetime'}),
+        defineField({
+          name: 'emailIds',
+          title: 'Resend email ids',
+          type: 'array',
+          of: [defineArrayMember({type: 'string'})],
+        }),
+        defineField({
+          name: 'stoppedReason',
+          title: 'Stopped because',
+          type: 'string',
+          options: {
+            list: [
+              {title: 'Booked a call', value: 'booked'},
+              {title: 'Unsubscribed', value: 'unsubscribed'},
+            ],
+          },
+        }),
+        defineField({name: 'stoppedAt', title: 'Stopped at', type: 'datetime'}),
+      ],
+    }),
   ],
   preview: {
     select: {

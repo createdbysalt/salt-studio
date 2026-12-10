@@ -1,7 +1,13 @@
 'use server'
 
-import {CHURCH_AI_QUIZ_SLUG} from '@/lib/crm/churchAiLead'
+import {buildChurchAiLead, CHURCH_AI_QUIZ_SLUG} from '@/lib/crm/churchAiLead'
 import {hubSpotFromEnv, syncChurchQuizLead} from '@/lib/crm/hubspot'
+import {resendNurtureMailer, sanityNurtureStore, saveScheduledNurture} from '@/lib/nurture/adapters'
+import {
+  nurtureConfigFromEnv,
+  scheduleChurchAiNurture,
+  shouldEnrollInNurture,
+} from '@/lib/nurture/churchAiNurture'
 import {answerLabel, questionAnswerKey, scoreDynamicQuiz} from '@/lib/quiz/dynamic'
 import {apiVersion, dataset, projectId} from '@/sanity/lib/api'
 import {quizBySlugQuery} from '@/sanity/lib/queries'
@@ -129,9 +135,10 @@ export async function submitDynamicQuiz(
 
     // Store in Sanity (best effort — a storage failure shouldn't lose the lead
     // if email still goes out, so failures are logged, not thrown).
+    let submissionId: string | undefined
     if (writeClient) {
       try {
-        await writeClient.create({
+        const created = await writeClient.create({
           _type: 'quizSubmission',
           status: 'new',
           quiz: {_type: 'reference', _ref: quiz._id},
@@ -145,6 +152,7 @@ export async function submitDynamicQuiz(
           waitlistOptIn: Boolean(input.waitlistOptIn),
           source,
         })
+        submissionId = created._id
       } catch (error) {
         console.error('Quiz submission: Sanity write failed', error)
       }
@@ -184,26 +192,29 @@ export async function submitDynamicQuiz(
       console.warn('Resend not configured. Quiz submission logged only:', {email, slug, result})
     }
 
-    // HubSpot (church-ai quiz only). Best effort: Sanity + Resend above stay the
-    // backup record, so a HubSpot outage never fails the visitor.
+    // Church AI quiz only: HubSpot sync, then the 7-day Cold nurture. Both are
+    // best effort: Sanity + the lead email above stay the backup record, so an
+    // outage never fails the visitor.
     if (slug === CHURCH_AI_QUIZ_SLUG) {
+      const answerLabels: Record<string, string> = {}
+      for (const q of quiz.questions ?? []) {
+        const raw = answers[questionAnswerKey(q)]
+        if (raw) answerLabels[questionAnswerKey(q)] = answerLabel(q, raw)
+      }
+      const clip = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : undefined)
+      const contact = {
+        email,
+        firstName: clip(input.contact?.firstName),
+        churchName: clip(input.contact?.churchName),
+        mobile: clip(input.contact?.mobile),
+        smsOptIn: input.contact?.smsOptIn === true,
+      }
+
       const hubspot = hubSpotFromEnv()
       if (hubspot) {
         try {
-          const answerLabels: Record<string, string> = {}
-          for (const q of quiz.questions ?? []) {
-            const raw = answers[questionAnswerKey(q)]
-            if (raw) answerLabels[questionAnswerKey(q)] = answerLabel(q, raw)
-          }
-          const clip = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : undefined)
           await syncChurchQuizLead(hubspot.client, hubspot.config, {
-            contact: {
-              email,
-              firstName: clip(input.contact?.firstName),
-              churchName: clip(input.contact?.churchName),
-              mobile: clip(input.contact?.mobile),
-              smsOptIn: input.contact?.smsOptIn === true,
-            },
+            contact,
             answerLabels,
             score: result.score,
             attribution: source,
@@ -213,6 +224,34 @@ export async function submitDynamicQuiz(
         }
       } else {
         console.warn('HubSpot not configured. Church AI lead not synced.')
+      }
+
+      const lead = buildChurchAiLead({
+        contact,
+        answerLabels,
+        score: result.score,
+        completedAt: new Date(),
+      })
+      if (shouldEnrollInNurture(lead) && resend && writeClient && submissionId) {
+        try {
+          const store = sanityNurtureStore(writeClient)
+          // Retakes don't start a second sequence.
+          const running = await store.findScheduled(email)
+          if (running.length === 0) {
+            const ids = await scheduleChurchAiNurture(
+              resendNurtureMailer(resend),
+              nurtureConfigFromEnv(),
+              {
+                email,
+                firstName: contact.firstName,
+                submissionId,
+              },
+            )
+            if (ids.length) await saveScheduledNurture(writeClient, submissionId, ids)
+          }
+        } catch (error) {
+          console.error('Quiz submission: church AI nurture failed', error)
+        }
       }
     }
 
