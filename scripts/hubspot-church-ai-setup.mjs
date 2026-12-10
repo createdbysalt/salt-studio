@@ -29,7 +29,7 @@ if (!token) {
 async function hs(method, path, body) {
   const res = await fetch(`https://api.hubapi.com${path}`, {
     method,
-    headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},
+    headers: {'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json'},
     body: body ? JSON.stringify(body) : undefined,
   })
   if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${await res.text()}`)
@@ -42,8 +42,20 @@ const bool = [
   {label: 'Yes', value: 'true', displayOrder: 0},
   {label: 'No', value: 'false', displayOrder: 1},
 ]
-const enumProp = (name, label, labels) => ({name, label, type: 'enumeration', fieldType: 'select', options: opts(...labels)})
-const boolProp = (name, label) => ({name, label, type: 'bool', fieldType: 'booleancheckbox', options: bool})
+const enumProp = (name, label, labels) => ({
+  name,
+  label,
+  type: 'enumeration',
+  fieldType: 'select',
+  options: opts(...labels),
+})
+const boolProp = (name, label) => ({
+  name,
+  label,
+  type: 'bool',
+  fieldType: 'booleancheckbox',
+  options: bool,
+})
 const text = (name, label) => ({name, label, type: 'string', fieldType: 'text'})
 const dateTime = (name, label) => ({name, label, type: 'datetime', fieldType: 'date'})
 const num = (name, label) => ({name, label, type: 'number', fieldType: 'number'})
@@ -56,8 +68,17 @@ const num = (name, label) => ({name, label, type: 'number', fieldType: 'number'}
 // minimum end date.
 const CONTACT_PROPS = [
   text('church_name', 'Church name'),
-  enumProp('church_role', 'Church role', ['Lead or executive pastor', 'Staff or admin', 'Volunteer']),
-  enumProp('weekly_attendance', 'Weekly attendance', ['Under 75', '75 to 150', '150 to 500', '500+']),
+  enumProp('church_role', 'Church role', [
+    'Lead or executive pastor',
+    'Staff or admin',
+    'Volunteer',
+  ]),
+  enumProp('weekly_attendance', 'Weekly attendance', [
+    'Under 75',
+    '75 to 150',
+    '150 to 500',
+    '500+',
+  ]),
   enumProp('top_time_drain', 'Top time drain', [
     'Communications',
     'Guest follow-up',
@@ -66,7 +87,11 @@ const CONTACT_PROPS = [
     'Admin and events',
     'Just curious',
   ]),
-  enumProp('start_timeline', 'Start timeline', ['Before Easter or 30 days', 'This quarter', 'Just exploring']),
+  enumProp('start_timeline', 'Start timeline', [
+    'Before Easter or 30 days',
+    'This quarter',
+    'Just exploring',
+  ]),
   enumProp('budget_fit', 'Budget fit', ['Can approve', 'Board approval', 'Not right now']),
   num('quiz_score', 'Quiz score (0 to 100)'),
   boolProp('sms_opt_in', 'SMS opt-in'),
@@ -91,9 +116,13 @@ const STAGES = [
 ].map(([label, probability], i) => ({label, displayOrder: i, metadata: {probability}}))
 
 async function ensureProps(objectType, wanted, withGroup) {
-  const existing = new Set((await hs('GET', `/crm/v3/properties/${objectType}`)).results.map((p) => p.name))
+  const existing = new Set(
+    (await hs('GET', `/crm/v3/properties/${objectType}`)).results.map((p) => p.name),
+  )
   if (withGroup) {
-    const groups = (await hs('GET', `/crm/v3/properties/${objectType}/groups`)).results.map((g) => g.name)
+    const groups = (await hs('GET', `/crm/v3/properties/${objectType}/groups`)).results.map(
+      (g) => g.name,
+    )
     if (groups.includes(GROUP.name)) console.log(`  = group ${GROUP.name} exists`)
     else if (apply) {
       await hs('POST', `/crm/v3/properties/${objectType}/groups`, GROUP)
@@ -127,8 +156,13 @@ async function main() {
     // something that already exists, so this script never does it. By hand:
     // Settings > Objects > Deals > Pipelines > rename to "Church AI", then set
     // the stages below, then run this script again to print the ids.
-    console.log('  No "Church AI" pipeline yet. Rename the existing one by hand, with these stages in order:')
-    for (const st of STAGES) console.log(`    ${st.displayOrder + 1}. ${st.label} (win probability ${st.metadata.probability})`)
+    console.log(
+      '  No "Church AI" pipeline yet. Rename the existing one by hand, with these stages in order:',
+    )
+    for (const st of STAGES)
+      console.log(
+        `    ${st.displayOrder + 1}. ${st.label} (win probability ${st.metadata.probability})`,
+      )
   }
   if (pipeline) {
     const id = (label) => pipeline.stages.find((s) => s.label === label)?.id ?? '(missing)'
