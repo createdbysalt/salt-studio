@@ -1147,7 +1147,7 @@ export const landingPageBySlugQuery = defineQuery(`
         headline, roles, founderLine,
         "people": people[]->{ _id, name, shortName, role, photo, "slug": slug.current }
       },
-      _type == "lpVideoHeroSection" => { videoUrl, poster, posterTitle, headline, ctaText },
+      _type == "lpVideoHeroSection" => { videoUrl, videoShape, poster, posterTitle, headline, ctaText },
       _type == "lpClientGridSection" => {
         title, featuredLead, featuredNames,
         clients[]{ _key, name, label, image }

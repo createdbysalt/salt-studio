@@ -10,6 +10,8 @@ type LandingHeroVideoProps = {
   posterUrl?: string | null
   posterAlt?: string
   posterTitle?: string
+  /** 16:9 frame for wide videos (a sales video); default is the tall 4:5 frame. */
+  wide?: boolean
 }
 
 /**
@@ -21,6 +23,7 @@ export function LandingHeroVideo({
   posterUrl,
   posterAlt = '',
   posterTitle,
+  wide = false,
 }: LandingHeroVideoProps) {
   const [playing, setPlaying] = useState(false)
   const url = videoUrl?.trim() || ''
@@ -31,8 +34,9 @@ export function LandingHeroVideo({
 
   if (!hasVideo && !posterUrl) return null
 
-  const frame =
-    'relative mx-auto aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-lg bg-ink md:aspect-[0.87]'
+  const frame = wide
+    ? 'relative mx-auto aspect-video w-full max-w-[1040px] overflow-hidden rounded-lg bg-paper ring-1 ring-ink/10'
+    : 'relative mx-auto aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-lg bg-ink md:aspect-[0.87]'
 
   if (playing && hasVideo) {
     return (
@@ -65,7 +69,7 @@ export function LandingHeroVideo({
         <img
           src={posterUrl}
           alt={posterAlt}
-          className="absolute inset-0 h-full w-full object-cover opacity-80"
+          className={`absolute inset-0 h-full w-full object-cover ${wide ? '' : 'opacity-80'}`}
         />
       )}
       {posterTitle && (
@@ -78,10 +82,16 @@ export function LandingHeroVideo({
           type="button"
           onClick={() => setPlaying(true)}
           aria-label={posterTitle ? `Play: ${posterTitle}` : 'Play video'}
-          className="group absolute inset-0 flex items-center justify-center"
+          className={`group absolute inset-0 flex justify-center ${wide ? 'items-end pb-[4%] md:pb-[6%]' : 'items-center'}`}
         >
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ink/80 text-white ring-1 ring-white/30 transition-transform duration-300 ease-[var(--ease-out-cubic)] group-hover:scale-105 md:h-20 md:w-20">
-            <Play aria-hidden className="ml-1 h-7 w-7 fill-current" strokeWidth={0} />
+          <span
+            className={`flex items-center justify-center rounded-full bg-ink/80 text-white ring-1 ring-white/30 transition-transform duration-300 ease-[var(--ease-out-cubic)] group-hover:scale-105 md:h-20 md:w-20 ${wide ? 'h-11 w-11' : 'h-16 w-16'}`}
+          >
+            <Play
+              aria-hidden
+              className={`ml-1 fill-current md:h-7 md:w-7 ${wide ? 'h-5 w-5' : 'h-7 w-7'}`}
+              strokeWidth={0}
+            />
           </span>
         </button>
       )}

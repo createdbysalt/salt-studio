@@ -148,7 +148,10 @@ export function LandingVideoHeroSection({
 }) {
   const headline = clean(section.headline)
   const ctaText = clean(section.ctaText)
-  const posterUrl = imageUrl(section.poster, 1200, 1380)
+  const wide = section.videoShape === 'wide'
+  const posterUrl = wide
+    ? imageUrl(section.poster, 1920, 1080)
+    : imageUrl(section.poster, 1200, 1380)
   const external = cta.href.startsWith('http')
   const highlight =
     'inline-block bg-accent px-3 py-0.5 text-white underline decoration-white/90 decoration-[3px] underline-offset-[6px] transition-colors duration-300 hover:bg-accent-hover'
@@ -169,6 +172,7 @@ export function LandingVideoHeroSection({
           posterUrl={posterUrl}
           posterAlt={clean(section.poster?.alt) || headline}
           posterTitle={clean(section.posterTitle) || undefined}
+          wide={wide}
         />
         <div className="mx-auto mt-10 max-w-4xl text-center md:mt-14">
           <h1 className="whitespace-pre-line text-[clamp(2.1rem,5.6vw,4.4rem)] font-semibold leading-[1] tracking-[-0.03em] text-foreground">

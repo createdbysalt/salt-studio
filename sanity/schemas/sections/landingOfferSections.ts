@@ -62,6 +62,22 @@ export const lpVideoHeroSection = defineType({
       validation: (rule) =>
         rule.uri({allowRelative: false, scheme: ['https']}).warning('Use an HTTPS video URL'),
     }),
+    defineField({
+      name: 'videoShape',
+      title: 'Video shape',
+      type: 'string',
+      description:
+        'Tall for phone-style videos. Wide for a 16:9 video such as a sales video, so nothing gets cropped.',
+      options: {
+        list: [
+          {title: 'Tall (4:5)', value: 'tall'},
+          {title: 'Wide (16:9)', value: 'wide'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'tall',
+    }),
     imageWithAlt(
       'poster',
       'Poster image',

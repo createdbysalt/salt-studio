@@ -3813,6 +3813,23 @@
           },
           "optional": true
         },
+        "videoShape": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "tall"
+              },
+              {
+                "type": "string",
+                "value": "wide"
+              }
+            ]
+          },
+          "optional": true
+        },
         "poster": {
           "type": "objectAttribute",
           "value": {
@@ -11195,6 +11212,73 @@
               "optional": true
             },
             "landingPath": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            }
+          }
+        },
+        "optional": true
+      },
+      "nurture": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "object",
+          "attributes": {
+            "status": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "union",
+                "of": [
+                  {
+                    "type": "string",
+                    "value": "scheduled"
+                  },
+                  {
+                    "type": "string",
+                    "value": "stopped"
+                  }
+                ]
+              },
+              "optional": true
+            },
+            "scheduledAt": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "emailIds": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "array",
+                "of": {
+                  "type": "string"
+                }
+              },
+              "optional": true
+            },
+            "stoppedReason": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "union",
+                "of": [
+                  {
+                    "type": "string",
+                    "value": "booked"
+                  },
+                  {
+                    "type": "string",
+                    "value": "unsubscribed"
+                  }
+                ]
+              },
+              "optional": true
+            },
+            "stoppedAt": {
               "type": "objectAttribute",
               "value": {
                 "type": "string"
