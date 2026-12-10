@@ -24,11 +24,6 @@ type ArrayOf<T> = Array<
 >
 
 // Source: schema.json
-export type SameDayDiscount = {
-  enabled?: boolean
-  percent?: number
-}
-
 export type SanityImageAssetReference = {
   _ref: string
   _type: 'reference'
@@ -38,15 +33,74 @@ export type SanityImageAssetReference = {
 
 export type LogoImage = {
   asset?: SanityImageAssetReference
-  media?: unknown // Unable to locate the referenced type "image.media" in schema
+  media?: unknown // Unable to locate the referenced type "media" in schema
   hotspot?: SanityImageHotspot
   crop?: SanityImageCrop
   _type: 'image'
 }
 
+export type SameDayDiscount = {
+  enabled?: boolean
+  percent?: number
+}
+
 export type Avatar = {
   asset?: SanityImageAssetReference
   media?: unknown // Unable to locate the referenced type "avatar.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  alt?: string
+  _type: 'image'
+}
+
+export type LpClientTileImage = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "lpClientTile.image.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  alt?: string
+  _type: 'image'
+}
+
+export type LpServiceRowImage = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "lpServiceRow.image.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  alt?: string
+  _type: 'image'
+}
+
+export type BeforeImage = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "beforeImage.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  alt?: string
+  _type: 'image'
+}
+
+export type AfterImage = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "afterImage.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  alt?: string
+  _type: 'image'
+}
+
+export type Poster = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "lpReelTile.poster.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  alt?: string
+  _type: 'image'
+}
+
+export type Photo = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "lpQuote.photo.media" in schema
   hotspot?: SanityImageHotspot
   crop?: SanityImageCrop
   alt?: string
@@ -453,6 +507,406 @@ export type HomeHeroSection = {
   ctaLabel?: string
   ctaMicrocopy?: string
   bookingQuarter?: string
+}
+
+export type LpResultsGallerySection = {
+  _type: 'lpResultsGallerySection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  images?: Array<{
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    caption?: string
+    _type: 'image'
+    _key: string
+  }>
+  showButton?: boolean
+}
+
+export type LpPackagesSection = {
+  _type: 'lpPackagesSection'
+  enabled?: boolean
+  internalName?: string
+  label?: string
+  packages?: Array<{
+    name?: string
+    description?: string
+    features?: Array<string>
+    price?: string
+    note?: string
+    _type: 'lpPackage'
+    _key: string
+  }>
+}
+
+export type LpQuotesSection = {
+  _type: 'lpQuotesSection'
+  enabled?: boolean
+  internalName?: string
+  quotes?: Array<{
+    quote?: string
+    author?: string
+    handle?: string
+    photo?: Photo
+    _type: 'lpQuote'
+    _key: string
+  }>
+}
+
+export type LpFounderSection = {
+  _type: 'lpFounderSection'
+  enabled?: boolean
+  internalName?: string
+  heading?: string
+  photo?: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  }
+  bio?: string
+}
+
+export type LpReelsSection = {
+  _type: 'lpReelsSection'
+  enabled?: boolean
+  internalName?: string
+  items?: Array<{
+    videoUrl?: string
+    poster?: Poster
+    badge?: string
+    href?: string
+    _type: 'lpReelTile'
+    _key: string
+  }>
+  buttonLabel?: string
+  buttonHref?: string
+}
+
+export type LpBeforeAfterSection = {
+  _type: 'lpBeforeAfterSection'
+  enabled?: boolean
+  internalName?: string
+  rows?: Array<{
+    name?: string
+    metric?: string
+    before?: string
+    after?: string
+    beforeImage?: BeforeImage
+    afterImage?: AfterImage
+    caption?: string
+    _type: 'lpBeforeAfterRow'
+    _key: string
+  }>
+}
+
+export type LpStatsSection = {
+  _type: 'lpStatsSection'
+  enabled?: boolean
+  internalName?: string
+  stats?: Array<{
+    value?: string
+    label?: string
+    _type: 'lpStat'
+    _key: string
+  }>
+}
+
+export type LpStatementSection = {
+  _type: 'lpStatementSection'
+  enabled?: boolean
+  internalName?: string
+  text?: string
+}
+
+export type LpServicesListSection = {
+  _type: 'lpServicesListSection'
+  enabled?: boolean
+  internalName?: string
+  label?: string
+  items?: Array<{
+    image?: LpServiceRowImage
+    titleTop?: string
+    titleBottom?: string
+    blurb?: string
+    _type: 'lpServiceRow'
+    _key: string
+  }>
+  showButton?: boolean
+}
+
+export type LpClientGridSection = {
+  _type: 'lpClientGridSection'
+  enabled?: boolean
+  internalName?: string
+  title?: string
+  clients?: Array<{
+    image?: LpClientTileImage
+    name?: string
+    label?: string
+    _type: 'lpClientTile'
+    _key: string
+  }>
+  featuredLead?: string
+  featuredNames?: string
+}
+
+export type LpVideoHeroSection = {
+  _type: 'lpVideoHeroSection'
+  enabled?: boolean
+  internalName?: string
+  videoUrl?: string
+  videoShape?: 'tall' | 'wide'
+  poster?: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  }
+  posterTitle?: string
+  headline?: string
+  ctaText?: string
+}
+
+export type LpFinalCtaSection = {
+  _type: 'lpFinalCtaSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  subhead?: string
+  secondaryLinkLabel?: string
+  secondaryLinkHref?: string
+}
+
+export type LpFaqSection = {
+  _type: 'lpFaqSection'
+  enabled?: boolean
+  internalName?: string
+  faq?: Faq
+}
+
+export type PersonReference = {
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'person'
+}
+
+export type LpTeamSection = {
+  _type: 'lpTeamSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  people?: Array<
+    {
+      _key: string
+    } & PersonReference
+  >
+  roles?: Array<string>
+  founderLine?: string
+}
+
+export type LpFitSection = {
+  _type: 'lpFitSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  goodFitLabel?: string
+  goodFitPoints?: Array<string>
+  notFitLabel?: string
+  notFitPoints?: Array<string>
+}
+
+export type LpPricingSection = {
+  _type: 'lpPricingSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  launchName?: string
+  launchPrice?: string
+  launchPaymentLine?: string
+  inclusions?: Array<string>
+  monthlyPrice?: string
+  monthlyTerms?: string
+  adSpendLine?: string
+  grantsLine?: string
+  websiteLine?: string
+}
+
+export type LpCtaSection = {
+  _type: 'lpCtaSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  subhead?: string
+}
+
+export type TestimonialReference = {
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'testimonial'
+}
+
+export type LpProofSection = {
+  _type: 'lpProofSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  cases?: Array<{
+    title?: string
+    body?: string
+    number?: string
+    numberLabel?: string
+    project?: ProjectReference
+    _type: 'lpProofCase'
+    _key: string
+  }>
+  testimonials?: Array<
+    {
+      _key: string
+    } & TestimonialReference
+  >
+}
+
+export type LpMeasurementSection = {
+  _type: 'lpMeasurementSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  intro?: string
+  bullets?: Array<{
+    lead?: string
+    text?: string
+    _type: 'lpMeasurementBullet'
+    _key: string
+  }>
+  limitsLine?: string
+}
+
+export type LpProcessSection = {
+  _type: 'lpProcessSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  steps?: Array<{
+    timeframe?: string
+    label?: string
+    body?: string
+    _type: 'lpProcessStep'
+    _key: string
+  }>
+}
+
+export type LpDeliverableSection = {
+  _type: 'lpDeliverableSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  mockupImage?: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  }
+  caption?: string
+}
+
+export type LpSystemSection = {
+  _type: 'lpSystemSection'
+  enabled?: boolean
+  internalName?: string
+  systemName?: string
+  headline?: string
+  bridgeLine?: string
+  parts?: Array<{
+    title?: string
+    body?: string
+    statLine?: string
+    _type: 'lpSystemPart'
+    _key: string
+  }>
+  closingLine?: string
+}
+
+export type LpProblemSection = {
+  _type: 'lpProblemSection'
+  enabled?: boolean
+  internalName?: string
+  headline?: string
+  scene?: string
+  pains?: Array<string>
+  statLine?: string
+  statSourceLabel?: string
+  statSourceUrl?: string
+  closingLine?: string
+}
+
+export type LpLogoSection = {
+  _type: 'lpLogoSection'
+  enabled?: boolean
+  internalName?: string
+  logos?: LogoCarousel
+}
+
+export type LpHeroSection = {
+  _type: 'lpHeroSection'
+  enabled?: boolean
+  internalName?: string
+  eyebrow?: string
+  headline?: string
+  subheadline?: string
+  proofLine?: string
+  secondaryLinkLabel?: string
+  secondaryLinkTarget?: 'system' | 'process' | 'pricing'
+  image?: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  }
+}
+
+export type LpClosingSection = {
+  _type: 'lpClosingSection'
+  enabled?: boolean
+  internalName?: string
+  displayLine?: string
+  support?: string
+  subhead?: string
+  secondaryLinkLabel?: string
+  secondaryLinkHref?: string
+}
+
+export type LpStageHeroSection = {
+  _type: 'lpStageHeroSection'
+  enabled?: boolean
+  internalName?: string
+  eyebrow?: string
+  headline?: string
+  splitPrimaryLeft?: string
+  splitPrimaryRight?: string
+  splitSecondaryLeft?: string
+  splitSecondaryRight?: string
+  subheadline?: string
+  proofLine?: string
+  projects?: Array<
+    {
+      _key: string
+    } & ProjectReference
+  >
 }
 
 export type HomeSection = {
@@ -864,13 +1318,6 @@ export type ProposalPackagesSection = {
   heading?: string
   intro?: string
   sameDayDiscount?: SameDayDiscount
-}
-
-export type TestimonialReference = {
-  _ref: string
-  _type: 'reference'
-  _weak?: boolean
-  [internalGroqTypeReferenceTo]?: 'testimonial'
 }
 
 export type ProposalProofSection = {
@@ -1452,6 +1899,13 @@ export type QuizSubmission = {
     referrer?: string
     landingPath?: string
   }
+  nurture?: {
+    status?: 'scheduled' | 'stopped'
+    scheduledAt?: string
+    emailIds?: Array<string>
+    stoppedReason?: 'booked' | 'unsubscribed'
+    stoppedAt?: string
+  }
 }
 
 export type Quiz = {
@@ -1691,6 +2145,252 @@ export type Person = {
   }
 }
 
+export type Page = {
+  _id: string
+  _type: 'page'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title?: string
+  slug?: Slug
+  overview?: Array<{
+    children?: Array<{
+      marks?: Array<string>
+      text?: string
+      _type: 'span'
+      _key: string
+    }>
+    style?: 'normal'
+    listItem?: never
+    markDefs?: null
+    level?: number
+    _type: 'block'
+    _key: string
+  }>
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>
+          text?: string
+          _type: 'span'
+          _key: string
+        }>
+        style?: 'normal' | 'h2' | 'h3'
+        listItem?: 'bullet' | 'number'
+        markDefs?: Array<{
+          href?: string
+          _type: 'link'
+          _key: string
+        }>
+        level?: number
+        _type: 'block'
+        _key: string
+      }
+    | ({
+        _key: string
+      } & Hero)
+    | ({
+        _key: string
+      } & Timeline)
+    | ({
+        _key: string
+      } & Faq)
+    | ({
+        _key: string
+      } & Testimonials)
+    | ({
+        _key: string
+      } & CallToActionReference)
+    | ({
+        _key: string
+      } & LogoCarousel)
+    | ({
+        _key: string
+      } & ContactForm)
+    | {
+        asset?: SanityImageAssetReference
+        media?: unknown
+        hotspot?: SanityImageHotspot
+        crop?: SanityImageCrop
+        caption?: string
+        alt?: string
+        _type: 'image'
+        _key: string
+      }
+  >
+}
+
+export type LegalPage = {
+  _id: string
+  _type: 'legalPage'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  pageType?: 'privacy' | 'terms' | 'cookies' | 'accessibility' | 'disclaimer' | 'custom'
+  title?: string
+  slug?: Slug
+  overview?: string
+  contentSource?: 'managed' | 'custom'
+  policyUrl?: string
+  introText?: Array<{
+    children?: Array<{
+      marks?: Array<string>
+      text?: string
+      _type: 'span'
+      _key: string
+    }>
+    style?: 'normal' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'blockquote'
+    listItem?: 'bullet' | 'number'
+    markDefs?: Array<{
+      href?: string
+      _type: 'link'
+      _key: string
+    }>
+    level?: number
+    _type: 'block'
+    _key: string
+  }>
+  content?: Array<{
+    children?: Array<{
+      marks?: Array<string>
+      text?: string
+      _type: 'span'
+      _key: string
+    }>
+    style?: 'normal' | 'h2' | 'h3' | 'h4'
+    listItem?: 'bullet' | 'number'
+    markDefs?: Array<{
+      href?: string
+      _type: 'link'
+      _key: string
+    }>
+    level?: number
+    _type: 'block'
+    _key: string
+  }>
+  effectiveDate?: string
+  version?: string
+  lastUpdated?: string
+}
+
+export type LandingPage = {
+  _id: string
+  _type: 'landingPage'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title?: string
+  slug?: Slug
+  audience?: 'churches' | 'nonprofits' | 'businesses' | 'other'
+  ctaLabel?: string
+  ctaLink?: string
+  ctaSubhead?: string
+  hideNav?: boolean
+  stickyMobileCta?: boolean
+  sections?: Array<
+    | ({
+        _key: string
+      } & LpStageHeroSection)
+    | ({
+        _key: string
+      } & LpClosingSection)
+    | ({
+        _key: string
+      } & LpHeroSection)
+    | ({
+        _key: string
+      } & LpLogoSection)
+    | ({
+        _key: string
+      } & LpProblemSection)
+    | ({
+        _key: string
+      } & LpSystemSection)
+    | ({
+        _key: string
+      } & LpDeliverableSection)
+    | ({
+        _key: string
+      } & LpProcessSection)
+    | ({
+        _key: string
+      } & LpMeasurementSection)
+    | ({
+        _key: string
+      } & LpProofSection)
+    | ({
+        _key: string
+      } & LpCtaSection)
+    | ({
+        _key: string
+      } & LpPricingSection)
+    | ({
+        _key: string
+      } & LpFitSection)
+    | ({
+        _key: string
+      } & LpTeamSection)
+    | ({
+        _key: string
+      } & LpFaqSection)
+    | ({
+        _key: string
+      } & LpFinalCtaSection)
+    | ({
+        _key: string
+      } & LpVideoHeroSection)
+    | ({
+        _key: string
+      } & LpClientGridSection)
+    | ({
+        _key: string
+      } & LpServicesListSection)
+    | ({
+        _key: string
+      } & LpStatementSection)
+    | ({
+        _key: string
+      } & LpStatsSection)
+    | ({
+        _key: string
+      } & LpBeforeAfterSection)
+    | ({
+        _key: string
+      } & LpReelsSection)
+    | ({
+        _key: string
+      } & LpFounderSection)
+    | ({
+        _key: string
+      } & LpQuotesSection)
+    | ({
+        _key: string
+      } & LpPackagesSection)
+    | ({
+        _key: string
+      } & LpResultsGallerySection)
+  >
+  seoTitle?: string
+  seoDescription?: string
+  ogImage?: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  }
+  speakableSummary?: string
+  offers?: Array<{
+    name?: string
+    price?: number
+    billing?: 'one-time' | 'monthly'
+    description?: string
+    _type: 'lpOffer'
+    _key: string
+  }>
+}
+
 export type Project = {
   _id: string
   _type: 'project'
@@ -1822,134 +2522,6 @@ export type Client = {
   tier?: 'known' | 'less-known'
   featured?: boolean
   sortOrder?: number
-}
-
-export type Page = {
-  _id: string
-  _type: 'page'
-  _createdAt: string
-  _updatedAt: string
-  _rev: string
-  title?: string
-  slug?: Slug
-  overview?: Array<{
-    children?: Array<{
-      marks?: Array<string>
-      text?: string
-      _type: 'span'
-      _key: string
-    }>
-    style?: 'normal'
-    listItem?: never
-    markDefs?: null
-    level?: number
-    _type: 'block'
-    _key: string
-  }>
-  body?: Array<
-    | {
-        children?: Array<{
-          marks?: Array<string>
-          text?: string
-          _type: 'span'
-          _key: string
-        }>
-        style?: 'normal' | 'h2' | 'h3'
-        listItem?: 'bullet' | 'number'
-        markDefs?: Array<{
-          href?: string
-          _type: 'link'
-          _key: string
-        }>
-        level?: number
-        _type: 'block'
-        _key: string
-      }
-    | ({
-        _key: string
-      } & Hero)
-    | ({
-        _key: string
-      } & Timeline)
-    | ({
-        _key: string
-      } & Faq)
-    | ({
-        _key: string
-      } & Testimonials)
-    | ({
-        _key: string
-      } & CallToActionReference)
-    | ({
-        _key: string
-      } & LogoCarousel)
-    | ({
-        _key: string
-      } & ContactForm)
-    | {
-        asset?: SanityImageAssetReference
-        media?: unknown
-        hotspot?: SanityImageHotspot
-        crop?: SanityImageCrop
-        caption?: string
-        alt?: string
-        _type: 'image'
-        _key: string
-      }
-  >
-}
-
-export type LegalPage = {
-  _id: string
-  _type: 'legalPage'
-  _createdAt: string
-  _updatedAt: string
-  _rev: string
-  pageType?: 'privacy' | 'terms' | 'cookies' | 'accessibility' | 'disclaimer' | 'custom'
-  title?: string
-  slug?: Slug
-  overview?: string
-  contentSource?: 'managed' | 'custom'
-  policyUrl?: string
-  introText?: Array<{
-    children?: Array<{
-      marks?: Array<string>
-      text?: string
-      _type: 'span'
-      _key: string
-    }>
-    style?: 'normal' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'blockquote'
-    listItem?: 'bullet' | 'number'
-    markDefs?: Array<{
-      href?: string
-      _type: 'link'
-      _key: string
-    }>
-    level?: number
-    _type: 'block'
-    _key: string
-  }>
-  content?: Array<{
-    children?: Array<{
-      marks?: Array<string>
-      text?: string
-      _type: 'span'
-      _key: string
-    }>
-    style?: 'normal' | 'h2' | 'h3' | 'h4'
-    listItem?: 'bullet' | 'number'
-    markDefs?: Array<{
-      href?: string
-      _type: 'link'
-      _key: string
-    }>
-    level?: number
-    _type: 'block'
-    _key: string
-  }>
-  effectiveDate?: string
-  version?: string
-  lastUpdated?: string
 }
 
 export type CallToAction = {
@@ -2439,10 +3011,16 @@ export type Geopoint = {
 }
 
 export type AllSanitySchemaTypes =
-  | SameDayDiscount
   | SanityImageAssetReference
   | LogoImage
+  | SameDayDiscount
   | Avatar
+  | LpClientTileImage
+  | LpServiceRowImage
+  | BeforeImage
+  | AfterImage
+  | Poster
+  | Photo
   | DetailImage
   | HoverImage
   | ProjectCreditsSection
@@ -2480,6 +3058,35 @@ export type AllSanitySchemaTypes =
   | ClientReference
   | HomeProofSection
   | HomeHeroSection
+  | LpResultsGallerySection
+  | LpPackagesSection
+  | LpQuotesSection
+  | LpFounderSection
+  | LpReelsSection
+  | LpBeforeAfterSection
+  | LpStatsSection
+  | LpStatementSection
+  | LpServicesListSection
+  | LpClientGridSection
+  | LpVideoHeroSection
+  | LpFinalCtaSection
+  | LpFaqSection
+  | PersonReference
+  | LpTeamSection
+  | LpFitSection
+  | LpPricingSection
+  | LpCtaSection
+  | TestimonialReference
+  | LpProofSection
+  | LpMeasurementSection
+  | LpProcessSection
+  | LpDeliverableSection
+  | LpSystemSection
+  | LpProblemSection
+  | LpLogoSection
+  | LpHeroSection
+  | LpClosingSection
+  | LpStageHeroSection
   | HomeSection
   | Timeline
   | Testimonials
@@ -2517,7 +3124,6 @@ export type AllSanitySchemaTypes =
   | ProposalOfferSection
   | ProposalAddOnsSection
   | ProposalPackagesSection
-  | TestimonialReference
   | ProposalProofSection
   | ProposalPhasesSection
   | ProposalOutcomesSection
@@ -2555,10 +3161,11 @@ export type AllSanitySchemaTypes =
   | CapabilityReference
   | Service
   | Person
-  | Project
-  | Client
   | Page
   | LegalPage
+  | LandingPage
+  | Project
+  | Client
   | CallToAction
   | AboutPage
   | ServicesPage
@@ -2992,6 +3599,186 @@ export type HomePageQueryResult =
               hidden: boolean | null
             }> | null
             linkLabel: string | null
+          }
+      > | null
+    }
+  | {
+      _id: 'home'
+      _type: 'landingPage'
+      seoTitle: string | null
+      seoDescription: string | null
+      ogImage: {
+        asset?: SanityImageAssetReference
+        media?: unknown
+        hotspot?: SanityImageHotspot
+        crop?: SanityImageCrop
+        alt?: string
+        _type: 'image'
+      } | null
+      speakableSummary: string | null
+      hiddenH1: null
+      sections: Array<
+        | {
+            _key: string
+            _type: 'lpBeforeAfterSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpClientGridSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpClosingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpCtaSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpDeliverableSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFaqSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFinalCtaSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFitSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFounderSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpHeroSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpLogoSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpMeasurementSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpPackagesSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpPricingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProblemSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProcessSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProofSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpQuotesSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpReelsSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpResultsGallerySection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpServicesListSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStageHeroSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStatementSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStatsSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpSystemSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpTeamSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpVideoHeroSection'
+            enabled: boolean | null
+            internalName: string | null
           }
       > | null
     }
@@ -3657,6 +4444,186 @@ export type ServicesPageQueryResult =
         | {
             _key: string
             _type: 'homeWorkSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+      > | null
+    }
+  | {
+      _id: 'servicesPage'
+      _type: 'landingPage'
+      capabilitiesHeadline: null
+      seoTitle: string | null
+      seoDescription: string | null
+      ogImage: {
+        asset?: SanityImageAssetReference
+        media?: unknown
+        hotspot?: SanityImageHotspot
+        crop?: SanityImageCrop
+        alt?: string
+        _type: 'image'
+      } | null
+      speakableSummary: string | null
+      sections: Array<
+        | {
+            _key: string
+            _type: 'lpBeforeAfterSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpClientGridSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpClosingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpCtaSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpDeliverableSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFaqSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFinalCtaSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFitSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFounderSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpHeroSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpLogoSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpMeasurementSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpPackagesSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpPricingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProblemSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProcessSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProofSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpQuotesSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpReelsSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpResultsGallerySection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpServicesListSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStageHeroSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStatementSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStatsSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpSystemSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpTeamSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpVideoHeroSection'
             enabled: boolean | null
             internalName: string | null
           }
@@ -4373,6 +5340,185 @@ export type AboutPageQueryResult =
         | {
             _key: string
             _type: 'homeWorkSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+      > | null
+    }
+  | {
+      _id: 'aboutPage'
+      _type: 'landingPage'
+      seoTitle: string | null
+      seoDescription: string | null
+      ogImage: {
+        asset?: SanityImageAssetReference
+        media?: unknown
+        hotspot?: SanityImageHotspot
+        crop?: SanityImageCrop
+        alt?: string
+        _type: 'image'
+      } | null
+      speakableSummary: string | null
+      sections: Array<
+        | {
+            _key: string
+            _type: 'lpBeforeAfterSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpClientGridSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpClosingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpCtaSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpDeliverableSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFaqSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFinalCtaSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFitSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFounderSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpHeroSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpLogoSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpMeasurementSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpPackagesSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpPricingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProblemSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProcessSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProofSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpQuotesSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpReelsSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpResultsGallerySection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpServicesListSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStageHeroSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStatementSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStatsSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpSystemSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpTeamSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpVideoHeroSection'
             enabled: boolean | null
             internalName: string | null
           }
@@ -6004,6 +7150,29 @@ export type WorkPageQueryResult =
     }
   | {
       _id: 'workPage'
+      _type: 'landingPage'
+      headline: null
+      subhead: null
+      projectSource: null
+      curatedProjects: null
+      pillSource: null
+      categoryPills: null
+      videoPlayback: null
+      emptyState: null
+      seoTitle: string | null
+      seoDescription: string | null
+      ogImage: {
+        asset?: SanityImageAssetReference
+        media?: unknown
+        hotspot?: SanityImageHotspot
+        crop?: SanityImageCrop
+        alt?: string
+        _type: 'image'
+      } | null
+      speakableSummary: string | null
+    }
+  | {
+      _id: 'workPage'
       _type: 'legalPage'
       headline: null
       subhead: null
@@ -6703,6 +7872,185 @@ export type ContactPageQueryResult =
         | {
             _key: string
             _type: 'homeWorkSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+      > | null
+    }
+  | {
+      _id: 'contactPage'
+      _type: 'landingPage'
+      seoTitle: string | null
+      seoDescription: string | null
+      ogImage: {
+        asset?: SanityImageAssetReference
+        media?: unknown
+        hotspot?: SanityImageHotspot
+        crop?: SanityImageCrop
+        alt?: string
+        _type: 'image'
+      } | null
+      speakableSummary: string | null
+      sections: Array<
+        | {
+            _key: string
+            _type: 'lpBeforeAfterSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpClientGridSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpClosingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpCtaSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpDeliverableSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFaqSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFinalCtaSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFitSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpFounderSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpHeroSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpLogoSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpMeasurementSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpPackagesSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpPricingSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProblemSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProcessSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpProofSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpQuotesSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpReelsSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpResultsGallerySection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpServicesListSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStageHeroSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStatementSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpStatsSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpSystemSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpTeamSection'
+            enabled: boolean | null
+            internalName: string | null
+          }
+        | {
+            _key: string
+            _type: 'lpVideoHeroSection'
             enabled: boolean | null
             internalName: string | null
           }
@@ -7996,6 +9344,466 @@ export type PreviewProofProjectsQueryResult = Array<{
   }> | null
 }>
 
+// Source: sanity/lib/queries.ts
+// Variable: landingPageBySlugQuery
+// Query: *[_type == "landingPage" && slug.current == $slug][0]{    _id,    _type,    title,    "slug": slug.current,    audience,    ctaLabel,    ctaLink,    ctaSubhead,    hideNav,    stickyMobileCta,    seoTitle,    seoDescription,    ogImage,    speakableSummary,    offers[]{ _key, name, price, billing, description },    sections[]{      _key,      _type,      enabled,      internalName,      _type == "lpStageHeroSection" => {        eyebrow, headline, splitPrimaryLeft, splitPrimaryRight, splitSecondaryLeft,        splitSecondaryRight, subheadline, proofLine,        "projects": projects[]->{          _id, title, "slug": slug.current, coverImage, videoUrl, year,          "client": client->name, comingSoon, hidden        }      },      _type == "lpClosingSection" => {        displayLine, support, subhead, secondaryLinkLabel, secondaryLinkHref      },      _type == "lpHeroSection" => {        eyebrow, headline, subheadline, proofLine, secondaryLinkLabel, secondaryLinkTarget, image      },      _type == "lpLogoSection" => {        logos{ title, style, grayscale, logos[]{ _key, name, url, image } }      },      _type == "lpProblemSection" => {        headline, scene, pains, statLine, statSourceLabel, statSourceUrl, closingLine      },      _type == "lpSystemSection" => {        systemName, headline, bridgeLine, closingLine,        parts[]{ _key, title, body, statLine }      },      _type == "lpDeliverableSection" => { headline, mockupImage, caption },      _type == "lpProcessSection" => {        headline, steps[]{ _key, timeframe, label, body }      },      _type == "lpMeasurementSection" => {        headline, intro, limitsLine, bullets[]{ _key, lead, text }      },      _type == "lpProofSection" => {        headline,        cases[]{ _key, title, body, number, numberLabel, "projectSlug": project->slug.current },        "testimonials": testimonials[]->{ _id, quote, author, role, "client": client->name }      },      _type == "lpCtaSection" => { headline, subhead },      _type == "lpPricingSection" => {        headline, launchName, launchPrice, launchPaymentLine, inclusions,        monthlyPrice, monthlyTerms, adSpendLine, grantsLine, websiteLine      },      _type == "lpFitSection" => {        headline, goodFitLabel, goodFitPoints, notFitLabel, notFitPoints      },      _type == "lpTeamSection" => {        headline, roles, founderLine,        "people": people[]->{ _id, name, shortName, role, photo, "slug": slug.current }      },      _type == "lpVideoHeroSection" => { videoUrl, videoShape, poster, posterTitle, headline, ctaText },      _type == "lpClientGridSection" => {        title, featuredLead, featuredNames,        clients[]{ _key, name, label, image }      },      _type == "lpServicesListSection" => {        label, showButton, items[]{ _key, titleTop, titleBottom, blurb, image }      },      _type == "lpStatementSection" => { text },      _type == "lpStatsSection" => { stats[]{ _key, value, label } },      _type == "lpBeforeAfterSection" => {        rows[]{ _key, name, metric, before, after, beforeImage, afterImage, caption }      },      _type == "lpReelsSection" => {        buttonLabel, buttonHref, items[]{ _key, videoUrl, poster, badge, href }      },      _type == "lpFounderSection" => { heading, photo, bio },      _type == "lpQuotesSection" => { quotes[]{ _key, quote, author, handle, photo } },      _type == "lpPackagesSection" => {        label, packages[]{ _key, name, description, features, price, note }      },      _type == "lpResultsGallerySection" => {        headline, showButton, images[]{ _key, asset, hotspot, crop, alt, caption }      },      _type == "lpFaqSection" => {        faq{ title, description, style, items[]{ _key, question, answer } }      },      _type == "lpFinalCtaSection" => { headline, subhead, secondaryLinkLabel, secondaryLinkHref },    },  }
+export type LandingPageBySlugQueryResult = {
+  _id: string
+  _type: 'landingPage'
+  title: string | null
+  slug: string | null
+  audience: 'businesses' | 'churches' | 'nonprofits' | 'other' | null
+  ctaLabel: string | null
+  ctaLink: string | null
+  ctaSubhead: string | null
+  hideNav: boolean | null
+  stickyMobileCta: boolean | null
+  seoTitle: string | null
+  seoDescription: string | null
+  ogImage: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  } | null
+  speakableSummary: string | null
+  offers: Array<{
+    _key: string
+    name: string | null
+    price: number | null
+    billing: 'monthly' | 'one-time' | null
+    description: string | null
+  }> | null
+  sections: Array<
+    | {
+        _key: string
+        _type: 'lpBeforeAfterSection'
+        enabled: boolean | null
+        internalName: string | null
+        rows: Array<{
+          _key: string
+          name: string | null
+          metric: string | null
+          before: string | null
+          after: string | null
+          beforeImage: BeforeImage | null
+          afterImage: AfterImage | null
+          caption: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpClientGridSection'
+        enabled: boolean | null
+        internalName: string | null
+        title: string | null
+        featuredLead: string | null
+        featuredNames: string | null
+        clients: Array<{
+          _key: string
+          name: string | null
+          label: string | null
+          image: LpClientTileImage | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpClosingSection'
+        enabled: boolean | null
+        internalName: string | null
+        displayLine: string | null
+        support: string | null
+        subhead: string | null
+        secondaryLinkLabel: string | null
+        secondaryLinkHref: string | null
+      }
+    | {
+        _key: string
+        _type: 'lpCtaSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        subhead: string | null
+      }
+    | {
+        _key: string
+        _type: 'lpDeliverableSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        mockupImage: {
+          asset?: SanityImageAssetReference
+          media?: unknown
+          hotspot?: SanityImageHotspot
+          crop?: SanityImageCrop
+          alt?: string
+          _type: 'image'
+        } | null
+        caption: string | null
+      }
+    | {
+        _key: string
+        _type: 'lpFaqSection'
+        enabled: boolean | null
+        internalName: string | null
+        faq: {
+          title: string | null
+          description: string | null
+          style: 'accordion' | 'columns' | 'list' | null
+          items: Array<{
+            _key: string
+            question: string | null
+            answer: string | null
+          }> | null
+        } | null
+      }
+    | {
+        _key: string
+        _type: 'lpFinalCtaSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        subhead: string | null
+        secondaryLinkLabel: string | null
+        secondaryLinkHref: string | null
+      }
+    | {
+        _key: string
+        _type: 'lpFitSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        goodFitLabel: string | null
+        goodFitPoints: Array<string> | null
+        notFitLabel: string | null
+        notFitPoints: Array<string> | null
+      }
+    | {
+        _key: string
+        _type: 'lpFounderSection'
+        enabled: boolean | null
+        internalName: string | null
+        heading: string | null
+        photo: {
+          asset?: SanityImageAssetReference
+          media?: unknown
+          hotspot?: SanityImageHotspot
+          crop?: SanityImageCrop
+          alt?: string
+          _type: 'image'
+        } | null
+        bio: string | null
+      }
+    | {
+        _key: string
+        _type: 'lpHeroSection'
+        enabled: boolean | null
+        internalName: string | null
+        eyebrow: string | null
+        headline: string | null
+        subheadline: string | null
+        proofLine: string | null
+        secondaryLinkLabel: string | null
+        secondaryLinkTarget: 'pricing' | 'process' | 'system' | null
+        image: {
+          asset?: SanityImageAssetReference
+          media?: unknown
+          hotspot?: SanityImageHotspot
+          crop?: SanityImageCrop
+          alt?: string
+          _type: 'image'
+        } | null
+      }
+    | {
+        _key: string
+        _type: 'lpLogoSection'
+        enabled: boolean | null
+        internalName: string | null
+        logos: {
+          title: string | null
+          style: 'grid' | 'row' | 'scrolling' | null
+          grayscale: boolean | null
+          logos: Array<{
+            _key: string
+            name: string | null
+            url: string | null
+            image: LogoImage | null
+          }> | null
+        } | null
+      }
+    | {
+        _key: string
+        _type: 'lpMeasurementSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        intro: string | null
+        limitsLine: string | null
+        bullets: Array<{
+          _key: string
+          lead: string | null
+          text: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpPackagesSection'
+        enabled: boolean | null
+        internalName: string | null
+        label: string | null
+        packages: Array<{
+          _key: string
+          name: string | null
+          description: string | null
+          features: Array<string> | null
+          price: string | null
+          note: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpPricingSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        launchName: string | null
+        launchPrice: string | null
+        launchPaymentLine: string | null
+        inclusions: Array<string> | null
+        monthlyPrice: string | null
+        monthlyTerms: string | null
+        adSpendLine: string | null
+        grantsLine: string | null
+        websiteLine: string | null
+      }
+    | {
+        _key: string
+        _type: 'lpProblemSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        scene: string | null
+        pains: Array<string> | null
+        statLine: string | null
+        statSourceLabel: string | null
+        statSourceUrl: string | null
+        closingLine: string | null
+      }
+    | {
+        _key: string
+        _type: 'lpProcessSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        steps: Array<{
+          _key: string
+          timeframe: string | null
+          label: string | null
+          body: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpProofSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        cases: Array<{
+          _key: string
+          title: string | null
+          body: string | null
+          number: string | null
+          numberLabel: string | null
+          projectSlug: string | null
+        }> | null
+        testimonials: Array<{
+          _id: string
+          quote: string | null
+          author: string | null
+          role: string | null
+          client: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpQuotesSection'
+        enabled: boolean | null
+        internalName: string | null
+        quotes: Array<{
+          _key: string
+          quote: string | null
+          author: string | null
+          handle: string | null
+          photo: Photo | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpReelsSection'
+        enabled: boolean | null
+        internalName: string | null
+        buttonLabel: string | null
+        buttonHref: string | null
+        items: Array<{
+          _key: string
+          videoUrl: string | null
+          poster: Poster | null
+          badge: string | null
+          href: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpResultsGallerySection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        showButton: boolean | null
+        images: Array<{
+          _key: string
+          asset: SanityImageAssetReference | null
+          hotspot: SanityImageHotspot | null
+          crop: SanityImageCrop | null
+          alt: string | null
+          caption: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpServicesListSection'
+        enabled: boolean | null
+        internalName: string | null
+        label: string | null
+        showButton: boolean | null
+        items: Array<{
+          _key: string
+          titleTop: string | null
+          titleBottom: string | null
+          blurb: string | null
+          image: LpServiceRowImage | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpStageHeroSection'
+        enabled: boolean | null
+        internalName: string | null
+        eyebrow: string | null
+        headline: string | null
+        splitPrimaryLeft: string | null
+        splitPrimaryRight: string | null
+        splitSecondaryLeft: string | null
+        splitSecondaryRight: string | null
+        subheadline: string | null
+        proofLine: string | null
+        projects: Array<{
+          _id: string
+          title: string | null
+          slug: string | null
+          coverImage: {
+            asset?: SanityImageAssetReference
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            _type: 'image'
+          } | null
+          videoUrl: string | null
+          year: string | null
+          client: string | null
+          comingSoon: boolean | null
+          hidden: boolean | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpStatementSection'
+        enabled: boolean | null
+        internalName: string | null
+        text: string | null
+      }
+    | {
+        _key: string
+        _type: 'lpStatsSection'
+        enabled: boolean | null
+        internalName: string | null
+        stats: Array<{
+          _key: string
+          value: string | null
+          label: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpSystemSection'
+        enabled: boolean | null
+        internalName: string | null
+        systemName: string | null
+        headline: string | null
+        bridgeLine: string | null
+        closingLine: string | null
+        parts: Array<{
+          _key: string
+          title: string | null
+          body: string | null
+          statLine: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpTeamSection'
+        enabled: boolean | null
+        internalName: string | null
+        headline: string | null
+        roles: Array<string> | null
+        founderLine: string | null
+        people: Array<{
+          _id: string
+          name: string | null
+          shortName: string | null
+          role: string | null
+          photo: {
+            asset?: SanityImageAssetReference
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            _type: 'image'
+          } | null
+          slug: string | null
+        }> | null
+      }
+    | {
+        _key: string
+        _type: 'lpVideoHeroSection'
+        enabled: boolean | null
+        internalName: string | null
+        videoUrl: string | null
+        videoShape: 'tall' | 'wide' | null
+        poster: {
+          asset?: SanityImageAssetReference
+          media?: unknown
+          hotspot?: SanityImageHotspot
+          crop?: SanityImageCrop
+          alt?: string
+          _type: 'image'
+        } | null
+        posterTitle: string | null
+        headline: string | null
+        ctaText: string | null
+      }
+  > | null
+} | null
+
+// Source: sanity/lib/queries.ts
+// Variable: landingPageSlugsQuery
+// Query: *[_type == "landingPage" && defined(slug.current)]{"slug": slug.current}
+export type LandingPageSlugsQueryResult = Array<{
+  slug: string | null
+}>
+
 declare module '@sanity/client' {
   interface SanityQueries {
     '\n  *[_id == "home"][0]{\n    _id,\n    _type,\n    seoTitle,\n    seoDescription,\n    ogImage,\n    speakableSummary,\n    hiddenH1,\n    sections[]{\n      _key,\n      _type,\n      enabled,\n      internalName,\n      _type == "homeHeroSection" => {\n        headline, swapLine, subheadline, ctaLabel, ctaMicrocopy, bookingQuarter,\n        splitPrimaryLeft, splitPrimaryRight, splitSecondaryLeft, splitSecondaryRight\n      },\n      _type == "homeProofSection" => {\n        label,\n        clients[]{ _key, ...@->{ _id, name, website } }\n      },\n      _type == "homeServicesSection" => {\n        label,\n        services[]{\n          _key,\n          ...@->{\n            _id,\n            title,\n            "slug": slug.current,\n            headline,\n            shortDescription,\n            priceLine,\n            timelineLine,\n            linkLabel,\n            timeline[]{ _key, label, duration, detail },\n            deliverables[]{ _key, title, detail },\n            plans[]{ _key, name, price, summary, features, highlight },\n            capabilities[]->{ _id, name, kind },\n            idealFor,\n            notAFit,\n            detailEyebrow,\n            detailBody,\n            sceneLine,\n            stepsLabel,\n            steps[]{ _key, lead, text },\n            detailImage{ asset, alt, hotspot, crop },\n            backgroundImage{ asset, alt, hotspot, crop },\n            backgroundVideoUrl,\n            featuredProjects[]->{\n              _id,\n              title,\n              "slug": slug.current,\n              coverImage,\n              "client": client->name,\n              "thought": pt::text(overview),\n              hidden\n            },\n            testimonials[]->{\n              _id,\n              quote,\n              author,\n              role\n            },\n            clients[]->{ _id, name },\n            proofAnchor,\n            nextStep->{\n              _id,\n              subhead,\n              buttonLabel,\n              link,\n              contactSubject\n            },\n            fitCheckLabel,\n            fitCheckHref,\n            routingLine\n          }\n        },\n        cards[]{\n          _key,\n          title,\n          body,\n          priceLine,\n          linkLabel,\n          detailEyebrow,\n          detailBody,\n          detailImage{ asset, alt, hotspot, crop },\n          hoverImage{ asset, alt, hotspot, crop },\n          backgroundVideoUrl,\n        }\n      },\n      _type == "homeWorkSection" => {\n        label,\n        projects[]{\n          _key,\n          ...@->{\n            _id,\n            title,\n            "slug": slug.current,\n            overview,\n            coverImage,\n            videoUrl,\n            year,\n            "client": client->name,\n            featured,\n            hidden\n          }\n        },\n        linkLabel\n      },\n      _type == "homeProductSection" => { headline, body, ctaLabel },\n      _type == "homePhilosophySection" => { line1, line2 },\n      _type == "homeFinalCtaSection" => {\n        headline,\n        body,\n        emailLine,\n        cta->{\n          buttonLabel,\n          link,\n          contactSubject\n        }\n      },\n    },\n  }\n': HomePageQueryResult
@@ -8037,5 +9845,7 @@ declare module '@sanity/client' {
     '\n  *[_type == "proposal" && token == $key][0]{\n    _id,\n    status,\n    clientDisplayName,\n    clientLegalName,\n    signerName,\n    signerEmail,\n    clientLogo{ asset, alt, hotspot, crop },\n    validUntil,\n    kickoffOptions[]{ _key, label, date },\n    sameDayOffer{ enabled, bonusTitle, bonusDetail, deadline },\n    packages[]->{\n      _id,\n      name,\n      summary,\n      amount,\n      includedItems,\n      scope,\n      deliverables[]{ _key, name, description, phase, acceptanceCriteria },\n      outOfScope[]{ _key, text },\n      phases[]{ _key, name, summary, weeks },\n      paymentSchedule->{\n        _id,\n        name,\n        steps[]{ _key, percent, trigger }\n      }\n    },\n    "recommendedPackageId": recommendedPackage._ref,\n    addOns[]->{\n      _id,\n      name,\n      cardName,\n      line,\n      amount,\n      billingType,\n      chooseOneGroup,\n      category,\n      scope,\n      deliverables[]{ _key, name, description, phase, acceptanceCriteria },\n      outOfScope[]{ _key, text }\n    },\n    paymentSchedule->{\n      _id,\n      name,\n      steps[]{ _key, percent, trigger }\n    },\n    msa->{\n      _id,\n      version,\n      effectiveDate,\n      "pdfUrl": pdf.asset->url,\n      "pdfFilename": pdf.asset->originalFilename,\n      body\n    },\n    sections[]{\n      _key,\n      _type,\n      enabled,\n      _type == "proposalCoverSection" => {\n        outcomeHeadline,\n        headlineEmphasis,\n        effectPhrase,\n        preparedBy,\n        coverImage{ asset, alt, hotspot, crop }\n      },\n      _type == "proposalSituationSection" => {\n        problemLine,\n        cards[]{ _key, icon, title, quote }\n      },\n      _type == "proposalOutcomesSection" => { heading, cards[]{ _key, title, body } },\n      _type == "proposalPhasesSection" => {\n        heading,\n        intro,\n        phases[]{ _key, name, summary, weeks },\n        questionsHeading,\n        questions[]{ _key, question, answer }\n      },\n      _type == "proposalProofSection" => {\n        eyebrow,\n        heading,\n        projects[]{\n          _key,\n          note,\n          project->{\n            _id,\n            title,\n            "slug": slug.current,\n            year,\n            coverImage,\n            videoUrl,\n            "clientName": client->name,\n            "stats": sections[_type == "projectStatsSection" && enabled != false][0].items[]{\n              _key,\n              value,\n              label\n            }\n          }\n        },\n        testimonials[]->{ _id, quote, author, role }\n      },\n      _type == "proposalPackagesSection" => {\n        heading,\n        intro,\n        sameDayDiscount{ enabled, percent }\n      },\n      _type == "proposalAddOnsSection" => { heading, intro },\n      _type == "proposalOfferSection" => { heading },\n      _type == "proposalInvestmentSection" => { heading, title, intro },\n      _type == "proposalSowSection" => { body },\n      _type == "proposalScheduleSection" => { heading, excludedNote },\n      _type == "proposalTermsSection" => { validityNote, changeOrderRule },\n      _type == "proposalAcceptSection" => { prompt, checkboxLabel },\n      _type == "proposalSignedSection" => { heading, nextSteps, kickoffUrl, kickoffLabel }\n    }\n  }\n': ProposalByTokenQueryResult
     '\n  *[_type == "proposal" && _id == $id][0]{\n    _id,\n    clientDisplayName,\n    clientLegalName,\n    packages[]->{\n      _id,\n      name,\n      scope,\n      includedItems\n    },\n    addOns[]->{\n      _id,\n      name,\n      cardName,\n      line,\n      scope\n    },\n    msa->{\n      _id,\n      version,\n      effectiveDate,\n      "pdfUrl": pdf.asset->url,\n      body\n    },\n    sections[]{\n      _key,\n      _type,\n      enabled,\n      _type == "proposalSowSection" => { body }\n    }\n  }\n': ProposalByIdForLegacyAcceptanceQueryResult
     '\n  *[_type == "project" && slug.current in $slugs && hidden != true]{\n    _id,\n    title,\n    "slug": slug.current,\n    year,\n    coverImage,\n    videoUrl,\n    "clientName": client->name,\n    "stats": sections[_type == "projectStatsSection" && enabled != false][0].items[]{\n      _key,\n      value,\n      label\n    }\n  }\n': PreviewProofProjectsQueryResult
+    '\n  *[_type == "landingPage" && slug.current == $slug][0]{\n    _id,\n    _type,\n    title,\n    "slug": slug.current,\n    audience,\n    ctaLabel,\n    ctaLink,\n    ctaSubhead,\n    hideNav,\n    stickyMobileCta,\n    seoTitle,\n    seoDescription,\n    ogImage,\n    speakableSummary,\n    offers[]{ _key, name, price, billing, description },\n    sections[]{\n      _key,\n      _type,\n      enabled,\n      internalName,\n      _type == "lpStageHeroSection" => {\n        eyebrow, headline, splitPrimaryLeft, splitPrimaryRight, splitSecondaryLeft,\n        splitSecondaryRight, subheadline, proofLine,\n        "projects": projects[]->{\n          _id, title, "slug": slug.current, coverImage, videoUrl, year,\n          "client": client->name, comingSoon, hidden\n        }\n      },\n      _type == "lpClosingSection" => {\n        displayLine, support, subhead, secondaryLinkLabel, secondaryLinkHref\n      },\n      _type == "lpHeroSection" => {\n        eyebrow, headline, subheadline, proofLine, secondaryLinkLabel, secondaryLinkTarget, image\n      },\n      _type == "lpLogoSection" => {\n        logos{ title, style, grayscale, logos[]{ _key, name, url, image } }\n      },\n      _type == "lpProblemSection" => {\n        headline, scene, pains, statLine, statSourceLabel, statSourceUrl, closingLine\n      },\n      _type == "lpSystemSection" => {\n        systemName, headline, bridgeLine, closingLine,\n        parts[]{ _key, title, body, statLine }\n      },\n      _type == "lpDeliverableSection" => { headline, mockupImage, caption },\n      _type == "lpProcessSection" => {\n        headline, steps[]{ _key, timeframe, label, body }\n      },\n      _type == "lpMeasurementSection" => {\n        headline, intro, limitsLine, bullets[]{ _key, lead, text }\n      },\n      _type == "lpProofSection" => {\n        headline,\n        cases[]{ _key, title, body, number, numberLabel, "projectSlug": project->slug.current },\n        "testimonials": testimonials[]->{ _id, quote, author, role, "client": client->name }\n      },\n      _type == "lpCtaSection" => { headline, subhead },\n      _type == "lpPricingSection" => {\n        headline, launchName, launchPrice, launchPaymentLine, inclusions,\n        monthlyPrice, monthlyTerms, adSpendLine, grantsLine, websiteLine\n      },\n      _type == "lpFitSection" => {\n        headline, goodFitLabel, goodFitPoints, notFitLabel, notFitPoints\n      },\n      _type == "lpTeamSection" => {\n        headline, roles, founderLine,\n        "people": people[]->{ _id, name, shortName, role, photo, "slug": slug.current }\n      },\n      _type == "lpVideoHeroSection" => { videoUrl, videoShape, poster, posterTitle, headline, ctaText },\n      _type == "lpClientGridSection" => {\n        title, featuredLead, featuredNames,\n        clients[]{ _key, name, label, image }\n      },\n      _type == "lpServicesListSection" => {\n        label, showButton, items[]{ _key, titleTop, titleBottom, blurb, image }\n      },\n      _type == "lpStatementSection" => { text },\n      _type == "lpStatsSection" => { stats[]{ _key, value, label } },\n      _type == "lpBeforeAfterSection" => {\n        rows[]{ _key, name, metric, before, after, beforeImage, afterImage, caption }\n      },\n      _type == "lpReelsSection" => {\n        buttonLabel, buttonHref, items[]{ _key, videoUrl, poster, badge, href }\n      },\n      _type == "lpFounderSection" => { heading, photo, bio },\n      _type == "lpQuotesSection" => { quotes[]{ _key, quote, author, handle, photo } },\n      _type == "lpPackagesSection" => {\n        label, packages[]{ _key, name, description, features, price, note }\n      },\n      _type == "lpResultsGallerySection" => {\n        headline, showButton, images[]{ _key, asset, hotspot, crop, alt, caption }\n      },\n      _type == "lpFaqSection" => {\n        faq{ title, description, style, items[]{ _key, question, answer } }\n      },\n      _type == "lpFinalCtaSection" => { headline, subhead, secondaryLinkLabel, secondaryLinkHref },\n    },\n  }\n': LandingPageBySlugQueryResult
+    '\n  *[_type == "landingPage" && defined(slug.current)]{"slug": slug.current}\n': LandingPageSlugsQueryResult
   }
 }

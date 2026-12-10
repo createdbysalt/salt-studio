@@ -1,4 +1,5 @@
 import {DynamicQuizFlow} from '@/components/DynamicQuizFlow'
+import {LandingAttribution} from '@/components/LandingAttribution'
 import {sanityFetch} from '@/sanity/lib/live'
 import {quizBySlugQuery, quizSlugsQuery} from '@/sanity/lib/queries'
 import type {Metadata} from 'next'
@@ -46,6 +47,8 @@ export default async function QuizSlugRoute({params}: Props) {
   return (
     <main className="min-h-svh bg-background">
       <DynamicQuizFlow quiz={data} />
+      {/* Keeps the landing page and ad click on the Cal.com link the quiz ends on. */}
+      <LandingAttribution />
     </main>
   )
 }

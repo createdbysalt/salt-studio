@@ -1077,3 +1077,113 @@ export const previewProofProjectsQuery = defineQuery(`
     }
   }
 `)
+
+// ---------------------------------------------------------------------------
+// Landing pages (paid-traffic page builder): /churches, /nonprofits
+// ---------------------------------------------------------------------------
+
+export const landingPageBySlugQuery = defineQuery(`
+  *[_type == "landingPage" && slug.current == $slug][0]{
+    _id,
+    _type,
+    title,
+    "slug": slug.current,
+    audience,
+    ctaLabel,
+    ctaLink,
+    ctaSubhead,
+    hideNav,
+    stickyMobileCta,
+    seoTitle,
+    seoDescription,
+    ogImage,
+    speakableSummary,
+    offers[]{ _key, name, price, billing, description },
+    sections[]{
+      _key,
+      _type,
+      enabled,
+      internalName,
+      _type == "lpStageHeroSection" => {
+        eyebrow, headline, splitPrimaryLeft, splitPrimaryRight, splitSecondaryLeft,
+        splitSecondaryRight, subheadline, proofLine,
+        "projects": projects[]->{
+          _id, title, "slug": slug.current, coverImage, videoUrl, year,
+          "client": client->name, comingSoon, hidden
+        }
+      },
+      _type == "lpClosingSection" => {
+        displayLine, support, subhead, secondaryLinkLabel, secondaryLinkHref
+      },
+      _type == "lpHeroSection" => {
+        eyebrow, headline, subheadline, proofLine, secondaryLinkLabel, secondaryLinkTarget, image
+      },
+      _type == "lpLogoSection" => {
+        logos{ title, style, grayscale, logos[]{ _key, name, url, image } }
+      },
+      _type == "lpProblemSection" => {
+        headline, scene, pains, statLine, statSourceLabel, statSourceUrl, closingLine
+      },
+      _type == "lpSystemSection" => {
+        systemName, headline, bridgeLine, closingLine,
+        parts[]{ _key, title, body, statLine }
+      },
+      _type == "lpDeliverableSection" => { headline, mockupImage, caption },
+      _type == "lpProcessSection" => {
+        headline, steps[]{ _key, timeframe, label, body }
+      },
+      _type == "lpMeasurementSection" => {
+        headline, intro, limitsLine, bullets[]{ _key, lead, text }
+      },
+      _type == "lpProofSection" => {
+        headline,
+        cases[]{ _key, title, body, number, numberLabel, "projectSlug": project->slug.current },
+        "testimonials": testimonials[]->{ _id, quote, author, role, "client": client->name }
+      },
+      _type == "lpCtaSection" => { headline, subhead },
+      _type == "lpPricingSection" => {
+        headline, launchName, launchPrice, launchPaymentLine, inclusions,
+        monthlyPrice, monthlyTerms, adSpendLine, grantsLine, websiteLine
+      },
+      _type == "lpFitSection" => {
+        headline, goodFitLabel, goodFitPoints, notFitLabel, notFitPoints
+      },
+      _type == "lpTeamSection" => {
+        headline, roles, founderLine,
+        "people": people[]->{ _id, name, shortName, role, photo, "slug": slug.current }
+      },
+      _type == "lpVideoHeroSection" => { videoUrl, videoShape, poster, posterTitle, headline, ctaText },
+      _type == "lpClientGridSection" => {
+        title, featuredLead, featuredNames,
+        clients[]{ _key, name, label, image }
+      },
+      _type == "lpServicesListSection" => {
+        label, showButton, items[]{ _key, titleTop, titleBottom, blurb, image }
+      },
+      _type == "lpStatementSection" => { text },
+      _type == "lpStatsSection" => { stats[]{ _key, value, label } },
+      _type == "lpBeforeAfterSection" => {
+        rows[]{ _key, name, metric, before, after, beforeImage, afterImage, caption }
+      },
+      _type == "lpReelsSection" => {
+        buttonLabel, buttonHref, items[]{ _key, videoUrl, poster, badge, href }
+      },
+      _type == "lpFounderSection" => { heading, photo, bio },
+      _type == "lpQuotesSection" => { quotes[]{ _key, quote, author, handle, photo } },
+      _type == "lpPackagesSection" => {
+        label, packages[]{ _key, name, description, features, price, note }
+      },
+      _type == "lpResultsGallerySection" => {
+        headline, showButton, images[]{ _key, asset, hotspot, crop, alt, caption }
+      },
+      _type == "lpFaqSection" => {
+        faq{ title, description, style, items[]{ _key, question, answer } }
+      },
+      _type == "lpFinalCtaSection" => { headline, subhead, secondaryLinkLabel, secondaryLinkHref },
+    },
+  }
+`)
+
+export const landingPageSlugsQuery = defineQuery(`
+  *[_type == "landingPage" && defined(slug.current)]{"slug": slug.current}
+`)
