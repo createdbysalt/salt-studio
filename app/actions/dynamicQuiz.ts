@@ -1,5 +1,7 @@
 'use server'
 
+import {CHURCH_AI_QUIZ_SLUG} from '@/lib/crm/churchAiLead'
+import {hubSpotFromEnv, syncChurchQuizLead} from '@/lib/crm/hubspot'
 import {answerLabel, questionAnswerKey, scoreDynamicQuiz} from '@/lib/quiz/dynamic'
 import {apiVersion, dataset, projectId} from '@/sanity/lib/api'
 import {quizBySlugQuery} from '@/sanity/lib/queries'
@@ -23,6 +25,17 @@ export type DynamicQuizSubmissionInput = {
   email: string
   answers: Record<string, string>
   waitlistOptIn: boolean
+  /**
+   * Extra contact fields. Only the church-ai quiz collects these today
+   * (copy draft section 2.3); they go to HubSpot, not Sanity.
+   */
+  contact?: {
+    firstName?: string
+    churchName?: string
+    mobile?: string
+    /** The unticked-by-default "Text me about my result and my call" box. */
+    smsOptIn?: boolean
+  }
   /** Honeypot — must be empty; bots fill every field. */
   company?: string
   source?: {
@@ -169,6 +182,38 @@ export async function submitDynamicQuiz(
       }
     } else {
       console.warn('Resend not configured. Quiz submission logged only:', {email, slug, result})
+    }
+
+    // HubSpot (church-ai quiz only). Best effort: Sanity + Resend above stay the
+    // backup record, so a HubSpot outage never fails the visitor.
+    if (slug === CHURCH_AI_QUIZ_SLUG) {
+      const hubspot = hubSpotFromEnv()
+      if (hubspot) {
+        try {
+          const answerLabels: Record<string, string> = {}
+          for (const q of quiz.questions ?? []) {
+            const raw = answers[questionAnswerKey(q)]
+            if (raw) answerLabels[questionAnswerKey(q)] = answerLabel(q, raw)
+          }
+          const clip = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : undefined)
+          await syncChurchQuizLead(hubspot.client, hubspot.config, {
+            contact: {
+              email,
+              firstName: clip(input.contact?.firstName),
+              churchName: clip(input.contact?.churchName),
+              mobile: clip(input.contact?.mobile),
+              smsOptIn: input.contact?.smsOptIn === true,
+            },
+            answerLabels,
+            score: result.score,
+            attribution: source,
+          })
+        } catch (error) {
+          console.error('Quiz submission: HubSpot sync failed', error)
+        }
+      } else {
+        console.warn('HubSpot not configured. Church AI lead not synced.')
+      }
     }
 
     return {success: true, message: 'Thanks!'}

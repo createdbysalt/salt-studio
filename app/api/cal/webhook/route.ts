@@ -1,4 +1,6 @@
 import {createHmac, timingSafeEqual} from 'node:crypto'
+import {CHURCH_AI_QUIZ_SLUG} from '@/lib/crm/churchAiLead'
+import {hubSpotFromEnv, syncChurchBooking} from '@/lib/crm/hubspot'
 import {NextResponse} from 'next/server'
 import {Resend} from 'resend'
 
@@ -20,6 +22,8 @@ type CalPayload = {
   triggerEvent?: string
   payload?: {
     uid?: string
+    /** Event type slug, e.g. "church-ai". */
+    type?: string
     title?: string
     startTime?: string
     attendees?: Array<{name?: string; email?: string; timeZone?: string}>
@@ -101,6 +105,25 @@ export async function POST(request: Request) {
       text: lines.join('\n'),
     })
     if (error) console.error('Cal webhook: Resend error', error)
+  }
+
+  // Church AI call → HubSpot contact + deal at "Call booked". This webhook is
+  // the only path that writes bookings to HubSpot; keep the Cal.com HubSpot app
+  // disconnected so bookings aren't counted twice.
+  if (p.type === CHURCH_AI_QUIZ_SLUG && attendee.email) {
+    const hubspot = hubSpotFromEnv()
+    if (hubspot) {
+      try {
+        await syncChurchBooking(hubspot.client, hubspot.config, {
+          email: str(attendee.email),
+          name: str(attendee.name) || undefined,
+          startTime: str(p.startTime) || undefined,
+          bookingUid: str(p.uid) || undefined,
+        })
+      } catch (error) {
+        console.error('Cal webhook: HubSpot sync failed', error)
+      }
+    }
   }
 
   return NextResponse.json({ok: true})
